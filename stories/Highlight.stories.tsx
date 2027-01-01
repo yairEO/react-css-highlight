@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, waitFor } from "storybook/test";
 import Highlight from "../src";
 import "../src/Highlight.css";
 import {
@@ -255,6 +256,86 @@ export const MultipleHighlights: Story = {
         </div>
       </div>
     );
+  },
+};
+
+/**
+ * The target is a panel that closes and opens, so `targetRef` points to a new element each time
+ */
+export const ClosablePanel: Story = {
+  render: () => {
+    const panelRef = useRef<HTMLDivElement>(null);
+    const [isOpen, setIsOpen] = useState(true);
+
+    return (
+      <div style={{ width: 600, minHeight: 200 }}>
+        <button type="button" onClick={() => setIsOpen(!isOpen)}>
+          {isOpen ? "Close panel" : "Open panel"}
+        </button>
+
+        <Highlight search="important" targetRef={panelRef} />
+
+        {isOpen && (
+          <div ref={panelRef}>
+            {CustomStylingContent}
+          </div>
+        )}
+      </div>
+    );
+  },
+};
+
+const TARGET_KEYS = [null, "first", "first", "second", null];
+
+/** Painted highlights whose text is on the page */
+const getPaintedRanges = () =>
+  [...(CSS.highlights.get("highlight") ?? [])].filter(
+    (range) => range.startContainer.isConnected
+  );
+
+/**
+ * Test only: the target mounts late, renders again, is replaced, and is removed
+ */
+export const ChangingTarget: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: () => {
+    const targetRef = useRef<HTMLParagraphElement>(null);
+    const [step, setStep] = useState(0);
+    const [matchCount, setMatchCount] = useState(0);
+    const targetKey = TARGET_KEYS[step];
+
+    return (
+      <div>
+        <button type="button" onClick={() => setStep(step + 1)}>Next</button>
+        <output>{matchCount}</output>
+        <Highlight
+          search="important"
+          targetRef={targetRef}
+          onHighlightChange={setMatchCount}
+        />
+        {targetKey && <p key={targetKey} ref={targetRef}>An important text</p>}
+      </div>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const next = canvas.getByRole("button", { name: "Next" });
+    const count = canvas.getByRole("status");
+
+    await userEvent.click(next); // mounts late
+    await waitFor(() => expect(getPaintedRanges()).toHaveLength(1));
+    await expect(count).toHaveTextContent("1");
+    const [range] = getPaintedRanges();
+
+    await userEvent.click(next); // the same element renders again
+    await expect(getPaintedRanges()[0]).toBe(range);
+
+    await userEvent.click(next); // replaced by another element
+    await waitFor(() => expect(getPaintedRanges()).toHaveLength(1));
+    await expect(getPaintedRanges()[0]).not.toBe(range);
+
+    await userEvent.click(next); // removed
+    await waitFor(() => expect(count).toHaveTextContent("0"));
+    await expect(CSS.highlights.has("highlight")).toBe(false);
   },
 };
 

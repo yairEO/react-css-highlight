@@ -23,6 +23,8 @@ export function useHighlight({
   const [error, setError] = useState<Error | null>(null);
   const isSupported = isHighlightAPISupported();
   const controllerRef = useRef<HighlightController | null>(null);
+  /** The element that the controller was created for. `undefined`: not looked at yet */
+  const elementRef = useRef<HTMLElement | null>(undefined);
 
   const debouncedSearch = useDebounce(search, debounce);
 
@@ -36,8 +38,6 @@ export function useHighlight({
     onError?.(err);
   });
 
-  // Controller is created once per target. Option changes are applied by update() below.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: option changes go through update()
   useEffect(() => {
     if (!isSupported) {
       const err = new Error("CSS Custom Highlight API is not supported");
@@ -46,18 +46,36 @@ export function useHighlight({
       return;
     }
 
-    if (!targetRef.current) {
-      if (process.env.NODE_ENV === "development") {
-        console.warn(
-          "Highlight: targetRef.current is null. " +
-            "Make sure the ref is attached to a DOM element."
-        );
-      }
-      setMatchCount(0);
+    if (!targetRef.current && process.env.NODE_ENV === "development") {
+      console.warn(
+        "Highlight: targetRef.current is null. " +
+          "Make sure the ref is attached to a DOM element."
+      );
+    }
+
+    return () => {
+      controllerRef.current?.destroy();
+      controllerRef.current = null;
+      elementRef.current = undefined;
+    };
+  }, [targetRef, isSupported]);
+
+  // Controller is created once per element. Option changes are applied by update() below.
+  // No dependencies: a new element in targetRef.current leaves the ref object the same, so compare after each render.
+  useEffect(() => {
+    const element = targetRef.current;
+    if (!isSupported || element === elementRef.current) return;
+
+    elementRef.current = element;
+    controllerRef.current?.destroy();
+    controllerRef.current = null;
+
+    if (!element) {
+      handleHighlightChange(0);
       return;
     }
 
-    controllerRef.current = createHighlight(targetRef.current, {
+    controllerRef.current = createHighlight(element, {
       search: debouncedSearch,
       highlightName,
       caseSensitive,
@@ -69,12 +87,7 @@ export function useHighlight({
       onError: handleError,
       onPaint,
     });
-
-    return () => {
-      controllerRef.current?.destroy();
-      controllerRef.current = null;
-    };
-  }, [targetRef, isSupported]);
+  });
 
   useEffect(() => {
     if (!controllerRef.current) return;
