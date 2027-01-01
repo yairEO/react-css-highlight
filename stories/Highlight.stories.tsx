@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { StrictMode, useMemo, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 import Highlight from "../src";
@@ -336,6 +336,68 @@ export const ChangingTarget: Story = {
     await userEvent.click(next); // removed
     await waitFor(() => expect(count).toHaveTextContent("0"));
     await expect(CSS.highlights.has("highlight")).toBe(false);
+  },
+};
+
+/**
+ * Test only: the parent reuses the same `<Highlight>` element, as React Compiler does,
+ * so `<Highlight>` doesn't render again when the target comes and goes
+ */
+export const ReusedElement: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: () => {
+    const targetRef = useRef<HTMLParagraphElement>(null);
+    const [isOpen, setIsOpen] = useState(false);
+    const highlight = useMemo(
+      () => <Highlight search="important" targetRef={targetRef} />,
+      []
+    );
+
+    return (
+      <div>
+        <button type="button" onClick={() => setIsOpen(!isOpen)}>Toggle</button>
+        {highlight}
+        {isOpen && <p ref={targetRef}>An important text</p>}
+      </div>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "Toggle" });
+
+    await userEvent.click(toggle);
+    await waitFor(() => expect(getPaintedRanges()).toHaveLength(1));
+
+    await userEvent.click(toggle);
+    await waitFor(() => expect(CSS.highlights.has("highlight")).toBe(false));
+  },
+};
+
+/**
+ * Test only: Strict Mode runs the effects of `<Highlight>` twice.
+ * It does so only for what mounts after the first render, hence the button
+ */
+export const InStrictMode: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: () => {
+    const targetRef = useRef<HTMLParagraphElement>(null);
+    const [isOn, setIsOn] = useState(false);
+
+    return (
+      <StrictMode>
+        <button type="button" onClick={() => setIsOn(!isOn)}>Toggle</button>
+        {isOn && <Highlight search="important" targetRef={targetRef} />}
+        <p ref={targetRef}>An important text</p>
+      </StrictMode>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "Toggle" });
+
+    await userEvent.click(toggle);
+    await waitFor(() => expect(getPaintedRanges()).toHaveLength(1));
+
+    await userEvent.click(toggle);
+    await waitFor(() => expect(CSS.highlights.has("highlight")).toBe(false));
   },
 };
 

@@ -53,16 +53,21 @@ export function useHighlight({
       );
     }
 
+    // The target can also change without a render of this component.
+    const observer = new MutationObserver(() => followTarget());
+    observer.observe(document, { childList: true, subtree: true });
+
     return () => {
+      observer.disconnect();
       controllerRef.current?.destroy();
       controllerRef.current = null;
+      // Strict Mode runs the effects again with the same refs.
       elementRef.current = undefined;
     };
   }, [targetRef, isSupported]);
 
   // Controller is created once per element. Option changes are applied by update() below.
-  // No dependencies: a new element in targetRef.current leaves the ref object the same, so compare after each render.
-  useEffect(() => {
+  const followTarget = useEffectEvent(() => {
     const element = targetRef.current;
     if (!isSupported || element === elementRef.current) return;
 
@@ -87,6 +92,11 @@ export function useHighlight({
       onError: handleError,
       onPaint,
     });
+  });
+
+  // No dependencies: a new element in targetRef.current leaves the ref object the same.
+  useEffect(() => {
+    followTarget();
   });
 
   useEffect(() => {
