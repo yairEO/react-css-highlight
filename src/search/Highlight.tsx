@@ -12,7 +12,7 @@ export default function Highlight(props: HighlightProps) {
   const { matchCount, isSupported, error } = useHighlight(props);
 
   if (process.env.NODE_ENV === "development") {
-    if (!isSupported) {
+    if (!isSupported && error) {
       console.warn(
         "Highlight: CSS Custom Highlight API is not supported in this browser. " +
           "Check browser compatibility: https://caniuse.com/mdn-api_highlight"
