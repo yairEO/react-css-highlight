@@ -1,10 +1,22 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { DEFAULT_DEBOUNCE_MS, DEFAULT_MAX_HIGHLIGHTS } from "../shared/constants";
 import { isHighlightAPISupported } from "../shared/cssHighlights";
 import { createHighlight } from "./create";
 import type { HighlightProps, UseHighlightResult } from "./reactTypes";
 import type { HighlightController } from "./types";
 import { useDebounce } from "./useDebounce";
+
+// Support can't change while the page is open, so there is nothing to subscribe to.
+const subscribeToNothing = () => () => {};
+// A server can't ask the browser. Assume support: it renders the page, not a warning.
+const assumeSupported = () => true;
 
 export function useHighlight({
   search,
@@ -21,7 +33,12 @@ export function useHighlight({
 }: HighlightProps): UseHighlightResult {
   const [matchCount, setMatchCount] = useState(0);
   const [error, setError] = useState<Error | null>(null);
-  const isSupported = isHighlightAPISupported();
+  // While hydrating, this is the server's answer. Effects must ask the browser instead.
+  const isSupported = useSyncExternalStore(
+    subscribeToNothing,
+    isHighlightAPISupported,
+    assumeSupported
+  );
   const controllerRef = useRef<HighlightController | null>(null);
   /** The element that the controller was created for. `undefined`: not looked at yet */
   const elementRef = useRef<HTMLElement | null>(undefined);
@@ -39,11 +56,12 @@ export function useHighlight({
   });
 
   useEffect(() => {
-    if (!isSupported) {
+    if (!isHighlightAPISupported()) {
       const err = new Error("CSS Custom Highlight API is not supported");
       setError(err);
       handleError(err);
-      return;
+      // A polyfill that loads late still lets followTarget create a controller.
+      return () => controllerRef.current?.destroy();
     }
 
     if (!targetRef.current && process.env.NODE_ENV === "development") {
@@ -64,12 +82,12 @@ export function useHighlight({
       // Strict Mode runs the effects again with the same refs.
       elementRef.current = undefined;
     };
-  }, [targetRef, isSupported]);
+  }, [targetRef]);
 
   // Controller is created once per element. Option changes are applied by update() below.
   const followTarget = useEffectEvent(() => {
     const element = targetRef.current;
-    if (!isSupported || element === elementRef.current) return;
+    if (!isHighlightAPISupported() || element === elementRef.current) return;
 
     elementRef.current = element;
     controllerRef.current?.destroy();
