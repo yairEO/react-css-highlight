@@ -10,10 +10,6 @@ const config = {
   },
 
   async viteFinal(config) {
-    // Configure JSX transform for React 19 automatic runtime
-    config.esbuild = config.esbuild || {};
-    config.esbuild.jsx = 'automatic';
-
     // GitHub Pages project site. Actions always sets CI, including the
     // Storybook Tests workflow, which serves this build at /. Only the
     // Pages workflow should use the subpath.
