@@ -395,7 +395,7 @@ const { matchCount, isSupported, error } = useHighlight({
 | `targetRef` | `RefObject<HTMLElement \| null>` | **required** | Ref to the element to search within |
 | `highlightName` | `string` | `"highlight"` | CSS highlight name (use predefined styles from `Highlight.css`) |
 | `caseSensitive` | `boolean` | `false` | Case-sensitive search |
-| `wholeWord` | `boolean` | `false` | Match whole words only |
+| `wholeWord` | `boolean` | `false` | Match whole words only. In text without spaces between words (Chinese, Japanese), a term matches only next to punctuation, a space or the edge of the text |
 | `maxHighlights` | `number` | `1000` | Maximum highlights (performance limit) |
 | `debounce` | `number` | `100` | Debounce delay in ms before updating highlights |
 | `ignoredTags` | `string[]` | `undefeind` | HTML tags names whose text content should not be highlighted. These are merged with the default list of contentless ignored tags which is defined within the `constants` file

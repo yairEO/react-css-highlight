@@ -19,14 +19,21 @@ function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const WORD_CHAR = "[\\p{L}\\p{M}\\p{N}_]";
+/** A position without word characters on both sides. Unlike `\b`, it lets a term start or end with punctuation. */
+const NOT_INSIDE_WORD = `(?<!${WORD_CHAR}(?=${WORD_CHAR}))`;
+
 function createSearchPattern(
   searchTerm: string,
   caseSensitive: boolean,
   wholeWord: boolean
 ): RegExp {
   const escaped = escapeRegex(searchTerm);
-  const pattern = wholeWord ? `\\b${escaped}\\b` : escaped;
-  const flags = caseSensitive ? "g" : "gi";
+  const pattern = wholeWord
+    ? `${NOT_INSIDE_WORD}${escaped}${NOT_INSIDE_WORD}`
+    : escaped;
+  // `u` only when needed: it also changes case folding (the Kelvin sign would match "k").
+  const flags = `g${caseSensitive ? "" : "i"}${wholeWord ? "u" : ""}`;
   const regex = new RegExp(pattern, flags);
 
   if (regex.test("")) {
