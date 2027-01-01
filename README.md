@@ -261,7 +261,7 @@ function CustomHighlightComponent() {
 | Property | Type | Description |
 |----------|------|-------------|
 | `matchCount`  | `number`          | Number of highlighted matches found
-| `isSupported` | `boolean`         | Whether the browser supports CSS Custom Highlight API
+| `isSupported` | `boolean`         | Whether the browser supports CSS Custom Highlight API. Always `true` [on the server](#server-rendering)
 | `error`       | `Error \| null`   | Error object if highlighting failed, null otherwise
 | `refresh`     | `(search?: string | string[]) => void` | Manually trigger re-highlighting (useful for dynamic content) with optional new search term(s) to highlight
 
@@ -383,7 +383,7 @@ const { matchCount, isSupported, error } = useHighlight({
 | Property | Type | Description |
 |----------|------|-------------|
 | `matchCount` | `number` | Number of matches currently highlighted (updates synchronously) |
-| `isSupported` | `boolean` | Whether browser supports CSS Custom Highlight API |
+| `isSupported` | `boolean` | Whether browser supports CSS Custom Highlight API. Always `true` [on the server](#server-rendering) |
 | `error` | `Error \| null` | Error object if highlighting failed, null otherwise |
 | `refresh` | `(search?: string \| string[]) => void` | Manually trigger re-highlighting. Optionally pass search term(s) to temporarily highlight different content without updating component state |
 
@@ -860,16 +860,21 @@ if (!isHighlightAPISupported()) {
 
 In development mode, the component logs warnings when the API is unsupported.
 
+#### Server rendering
+
+A server can't know what the visitor's browser supports. So `useHighlight` returns `isSupported: true` on the server and while hydrating, and the browser's real answer right after. Effects from that first pass see `true` too, so inside an effect call `isHighlightAPISupported()`. Don't call it while rendering: it returns `false` on a server, and if your output depends on it, React reports a hydration mismatch in browsers that support the API.
+
 ### Polyfill / Fallback Strategy
 
 For browsers without support, consider:
 
 1. **Feature Detection + Graceful Degradation**
    ```tsx
-   const isSupported = isHighlightAPISupported();
+   // The hook highlights too, so no <Highlight> is needed
+   const { isSupported } = useHighlight({ search: "term", targetRef: ref });
 
    return isSupported ? (
-     <Highlight search="term" targetRef={ref} />
+     <div ref={ref}>{content}</div>
    ) : (
      <TraditionalMarkHighlight search="term">
        {content}
@@ -879,7 +884,8 @@ For browsers without support, consider:
 
 2. **User Notification**
    ```tsx
-   {!isHighlightAPISupported() && (
+   // isSupported comes from useHighlight, as above
+   {!isSupported && (
      <div className="warning">
        Your browser doesn't support text highlighting.
        Please upgrade to Chrome 105+, Safari 17.2+, or Firefox 140+.

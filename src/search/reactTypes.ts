@@ -11,6 +11,7 @@ export interface HighlightWrapperProps extends Omit<HighlightProps, "targetRef">
 
 export interface UseHighlightResult {
   matchCount: number;
+  /** Always `true` on the server and while hydrating, then the browser's answer. */
   isSupported: boolean;
   error: Error | null;
   refresh: (search?: string | string[]) => void;
