@@ -35,20 +35,6 @@ export function createTextRangeSlice(
   }
 }
 
-/** TreeWalker filter: reject text nodes under ignored parents */
-export function createTextNodeFilter(
-  normalizedIgnoredTags: string[]
-): (node: Node) => number {
-  return (node: Node): number => {
-    const parent = node.parentElement;
-    if (!parent) return NodeFilter.FILTER_REJECT;
-    if (normalizedIgnoredTags.includes(parent.tagName)) {
-      return NodeFilter.FILTER_REJECT;
-    }
-    return NodeFilter.FILTER_ACCEPT;
-  };
-}
-
 /**
  * Segment of flattened text originating from one text node.
  * `length` cached for O(1) overlap in {@link mapDiffToRanges} (equals `node.textContent.length`).
@@ -101,4 +87,68 @@ export function buildTextMap(element: HTMLElement, ignoredTags?: string[]): Text
   }
 
   return { text, segments };
+}
+
+/** Only these displays flow with the text around them. A detached element has no display. */
+function isInline(element: Element): boolean {
+  if (element.tagName === "BR") return false;
+  const { display } = getComputedStyle(element);
+  return display === "inline" || display === "contents";
+}
+
+/**
+ * Splits an element's text into runs that read as continuous text.
+ * A run crosses inline elements, and ends at a block, a `<br>` or an ignored tag.
+ */
+export function buildTextRuns(
+  element: HTMLElement,
+  ignoredTags?: string[]
+): TextMap[] {
+  const normalizedIgnoredTags = normalizeIgnoredTags(ignoredTags);
+  // SVG tag names are lowercase
+  const isIgnored = ({ tagName }: Element) =>
+    normalizedIgnoredTags.includes(tagName.toUpperCase());
+
+  const runs: TextMap[] = [];
+  /** Closest block of each visited element, or null under an ignored tag */
+  const blocks = new Map<Node | null, Element | null>([
+    [element, isIgnored(element) ? null : element],
+  ]);
+  /** Block of the open run, or null when the next text starts a new run */
+  let runBlock: Element | null = null;
+
+  const walker = document.createTreeWalker(
+    element,
+    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT
+  );
+
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const parentBlock = blocks.get(node.parentNode) ?? null;
+
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (!parentBlock) continue;
+      if (parentBlock !== runBlock) runs.push({ text: "", segments: [] });
+      runBlock = parentBlock;
+
+      const run = runs[runs.length - 1];
+      const content = node.textContent ?? "";
+      run.segments.push({ node, start: run.text.length, length: content.length });
+      run.text += content;
+      continue;
+    }
+
+    const child = node as Element;
+    if (!parentBlock || isIgnored(child)) {
+      blocks.set(child, null);
+      runBlock = null;
+    } else if (isInline(child)) {
+      blocks.set(child, parentBlock);
+    } else {
+      blocks.set(child, child);
+      runBlock = null;
+    }
+  }
+
+  return runs;
 }

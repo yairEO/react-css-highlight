@@ -1,12 +1,9 @@
+import { mapDiffToRanges } from "../compare/rangeMapper";
 import {
   DEFAULT_MAX_HIGHLIGHTS,
   SLOW_SEARCH_THRESHOLD_MS,
 } from "../shared/constants";
-import {
-  createTextNodeFilter,
-  createTextRangeSlice,
-  normalizeIgnoredTags,
-} from "../shared/dom";
+import { buildTextRuns, type TextMap } from "../shared/dom";
 import type { HighlightMatch } from "./types";
 
 const __DEV__ = process.env.NODE_ENV === "development";
@@ -61,12 +58,6 @@ function compileSearchPatterns(
     .filter((item): item is { term: string; pattern: RegExp } => item !== null);
 }
 
-function isValidTextNode(node: Node): boolean {
-  if (node.nodeType !== Node.TEXT_NODE) return false;
-  const textContent = node.textContent || "";
-  return textContent.trim().length > 0;
-}
-
 function logSlowSearch(
   startTime: number,
   matchCount: number,
@@ -82,82 +73,17 @@ function logSlowSearch(
   }
 }
 
-function findAllPatternMatchesInNode(
-  textNode: Node,
-  pattern: RegExp,
-  searchTerm: string,
-  globalMatchIndex: number,
-  remainingQuota: number
-): HighlightMatch[] {
-  const matches: HighlightMatch[] = [];
-  const textContent = textNode.textContent || "";
-
-  pattern.lastIndex = 0;
-
-  let match = pattern.exec(textContent);
-  let matchCount = 0;
-
-  while (match !== null && matchCount < remainingQuota) {
-    const startOffset = match.index;
-    const endOffset = startOffset + match[0].length;
-    const range = createTextRangeSlice(textNode, startOffset, endOffset);
-
-    if (range) {
-      matches.push({
-        text: match[0],
-        range,
-        index: globalMatchIndex + matchCount,
-        searchTerm,
-      });
-
-      matchCount++;
-    }
-
-    match = pattern.exec(textContent);
-  }
-
-  return matches;
-}
-
-function findPatternMatchesInTree(
-  targetElement: HTMLElement,
-  pattern: RegExp,
-  searchTerm: string,
-  normalizedIgnoredTags: string[],
-  currentMatchCount: number,
-  maxHighlights: number
-): HighlightMatch[] {
-  const matches: HighlightMatch[] = [];
-  let totalMatches = currentMatchCount;
-
-  const walker = document.createTreeWalker(targetElement, NodeFilter.SHOW_TEXT, {
-    acceptNode: createTextNodeFilter(normalizedIgnoredTags),
-  });
-
-  let currentNode: Node | null = walker.currentNode;
-
-  while (currentNode && totalMatches < maxHighlights) {
-    if (!isValidTextNode(currentNode)) {
-      currentNode = walker.nextNode();
-      continue;
-    }
-
-    const remainingQuota = maxHighlights - totalMatches;
-    const nodeMatches = findAllPatternMatchesInNode(
-      currentNode,
-      pattern,
-      searchTerm,
-      totalMatches,
-      remainingQuota
-    );
-
-    matches.push(...nodeMatches);
-    totalMatches += nodeMatches.length;
-
-    currentNode = walker.nextNode();
-  }
-
-  return matches;
+/** One range over a slice of the run, which may span several text nodes */
+function createRunRange(
+  run: TextMap,
+  start: number,
+  end: number
+): Range | undefined {
+  const slices = mapDiffToRanges([{ start, end }], run);
+  const range = slices[0];
+  const last = slices[slices.length - 1];
+  if (range !== last) range.setEnd(last.endContainer, last.endOffset);
+  return range;
 }
 
 export function normalizeSearchTerms(search: string | string[]): string[] {
@@ -166,6 +92,7 @@ export function normalizeSearchTerms(search: string | string[]): string[] {
 
 /**
  * Find all text matches in `targetElement` using TreeWalker.
+ * A match can span inline elements, but not blocks, `<br>` or ignored tags.
  */
 export function findTextMatches(
   targetElement: HTMLElement,
@@ -176,32 +103,32 @@ export function findTextMatches(
   ignoredTags?: string[]
 ): HighlightMatch[] {
   const startTime = __DEV__ ? performance.now() : 0;
-  const normalizedIgnoredTags = normalizeIgnoredTags(ignoredTags);
   const patterns = compileSearchPatterns(searchTerms, caseSensitive, wholeWord);
 
   if (patterns.length === 0) {
     return [];
   }
 
+  const runs = buildTextRuns(targetElement, ignoredTags);
   const matches: HighlightMatch[] = [];
-  let totalMatches = 0;
 
   for (const { term, pattern } of patterns) {
-    if (totalMatches >= maxHighlights) break;
+    for (const run of runs) {
+      if (matches.length >= maxHighlights) break;
+      pattern.lastIndex = 0;
 
-    const patternMatches = findPatternMatchesInTree(
-      targetElement,
-      pattern,
-      term,
-      normalizedIgnoredTags,
-      totalMatches,
-      maxHighlights
-    );
-
-    matches.push(...patternMatches);
-    totalMatches += patternMatches.length;
+      let match = pattern.exec(run.text);
+      while (match && matches.length < maxHighlights) {
+        const text = match[0];
+        const range = createRunRange(run, match.index, match.index + text.length);
+        if (range) {
+          matches.push({ text, range, index: matches.length, searchTerm: term });
+        }
+        match = pattern.exec(run.text);
+      }
+    }
   }
 
-  logSlowSearch(startTime, totalMatches, searchTerms.length);
+  logSlowSearch(startTime, matches.length, searchTerms.length);
   return matches;
 }

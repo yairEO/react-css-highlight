@@ -1267,7 +1267,8 @@ const debouncedSearch = useDebounce(search, 300);
 2. `targetRef.current` is not null (component is mounted)
 3. Search terms are not empty strings
 4. Content actually contains the search terms
-5. Check browser console for errors
+5. The text is not split by a block element, a `<br>` or an ignored tag. A match can span inline elements (`Hel<b>lo</b>`), but not `inline-block` ones
+6. Check browser console for errors
 
 ```tsx
 // Debug helper
@@ -1395,8 +1396,8 @@ const ref = useRef<HTMLDivElement>(null);
                    │
 ┌──────────────────▼──────────────────────────────────┐
 │  3. TreeWalker traverses DOM text nodes [SYNC]      │
-│     - Skip SCRIPT, STYLE, empty nodes               │
-│     - Process only TEXT_NODE types                  │
+│     - Skip ignored tags (SCRIPT, STYLE, ...)        │
+│     - Join text across inline elements              │
 │     - Calculate match count immediately             │
 └──────────────────┬──────────────────────────────────┘
                    │

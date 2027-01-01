@@ -16,7 +16,7 @@ export {
 } from "./cssHighlights";
 export {
   buildTextMap,
-  createTextNodeFilter,
+  buildTextRuns,
   createTextRangeSlice,
   isBrowser,
   normalizeIgnoredTags,
