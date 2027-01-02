@@ -21,7 +21,7 @@
 
 ## ✨ Features
 
-- **Blazing Fast** - No DOM mutiations! Uses `TreeWalker` for efficient DOM traversal (500× faster than naive approaches)
+- **Blazing Fast** - No DOM mutations! Uses `TreeWalker` for efficient DOM traversal (500× faster than naive approaches)
 - **Non-Invasive** - Zero impact on your DOM structure or React component tree. The DOM is not mutated.
 - **Non-Blocking** - Uses `requestIdleCallback` to prevent UI freezes during search operations
 - **Fully Customizable** - Control highlights colors with simple CSS variables
@@ -155,7 +155,7 @@ function AdvancedSearch() {
 > **⚠️ Important:** The child element must be a **single React element that accepts a `ref` prop**. DOM elements (div, section, article, etc.) and most React components support this natively.
 
 ```tsx
-import { HighlightWrapper } from "@/components/general/Highlight";
+import { HighlightWrapper } from "react-css-highlight";
 
 function SimpleSearch() {
   return (
@@ -398,8 +398,9 @@ const { matchCount, isSupported, error } = useHighlight({
 | `wholeWord` | `boolean` | `false` | Match whole words only. In text without spaces between words (Chinese, Japanese), a term matches only next to punctuation, a space or the edge of the text |
 | `maxHighlights` | `number` | `1000` | Maximum highlights, for all terms together (performance limit). See [which matches it keeps](#the-maxhighlights-limit) |
 | `debounce` | `number` | `100` | Debounce delay in ms before updating highlights |
-| `ignoredTags` | `string[]` | `undefeind` | HTML tags names whose text content should not be highlighted. These are merged with the default list of contentless ignored tags which is defined within the `constants` file
+| `ignoredTags` | `string[]` | `undefined` | HTML tags names whose text content should not be highlighted. These are merged with the default list of contentless ignored tags which is defined within the `constants` file
 | `onHighlightChange` | `(count: number) => void` | `undefined` | Callback when highlights update |
+| `onPaint` | `(info: { matchCount: number }) => void` | `undefined` | Callback after the highlights are painted. Not called when `search` is empty |
 | `onError` | `(error: Error) => void` | `undefined` | Error handler |
 
 ### `HighlightWrapper` Component Props
@@ -415,7 +416,7 @@ All `Highlight` props except `targetRef`, plus:
 ```tsx
 import {
   DEFAULT_MAX_HIGHLIGHTS,  // 1000
-  IGNORED_TAG_NAMES,       // ["SCRIPT", "STYLE", "NOSCRIPT", "IFRAME", "TEXTAREA"]
+  IGNORED_TAG_NAMES,       // ["SCRIPT", "STYLE", "NOSCRIPT", "IFRAME", "TEXTAREA", "OBJECT", "EMBED", "SVG", "CANVAS", "SELECT"]
   SLOW_SEARCH_THRESHOLD_MS // 100
 } from "react-css-highlight";
 ```
@@ -1103,7 +1104,7 @@ function CustomDebounceExample() {
 }
 
 // You can also use the exported useDebounce hook directly
-import { useDebounce } from "@/components/general/Highlight";
+import { useDebounce } from "react-css-highlight";
 
 function SearchWithCustomDebounce() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -1364,6 +1365,11 @@ The component automatically skips:
 - `<noscript>`
 - `<iframe>`
 - `<textarea>`
+- `<object>`
+- `<embed>`
+- `<svg>`
+- `<canvas>`
+- `<select>`
 
 For additional exclusions, wrap excluded content in a container and don't pass its ref.
 
