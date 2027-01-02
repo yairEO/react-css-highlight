@@ -81,7 +81,8 @@ export const InteractiveSearch: Story = {
     const [searchTerm, setSearchTerm] = useState("data");
     const [caseSensitive, setCaseSensitive] = useState(false);
     const [matchCount, setMatchCount] = useState(0);
-    const [debounceMs, setDebounceMs] = useState(100);
+    const [debounceText, setDebounceText] = useState("100");
+    const debounceMs = Number(debounceText || 100); // empty field: the default
 
     return (
       <div style={{ maxWidth: 600 }}>
@@ -123,8 +124,8 @@ export const InteractiveSearch: Story = {
               Debounce (ms):
               <input
                 type="number"
-                value={debounceMs}
-                onChange={(e) => setDebounceMs(Number(e.target.value))}
+                value={debounceText}
+                onChange={(e) => setDebounceText(e.target.value)}
                 min="0"
                 max="1000"
                 step="50"
