@@ -1,0 +1,28 @@
+{
+  "components": {
+    "tests-server-rendering": {
+      "id": "tests-server-rendering",
+      "name": "ServerRendering",
+      "path": "./stories/ServerRendering.stories.tsx",
+      "stories": {
+        "tests-server-rendering--supported-browser": {
+          "id": "tests-server-rendering--supported-browser",
+          "name": "Supported Browser",
+          "snippet": "const SupportedBrowser = () => <div data-testid=\"page\" />;",
+          "template": [
+            "const SupportedBrowser = () => <div data-testid=\"page\" />;"
+          ]
+        },
+        "tests-server-rendering--unsupported-browser": {
+          "id": "tests-server-rendering--unsupported-browser",
+          "name": "Unsupported Browser",
+          "snippet": "const UnsupportedBrowser = () => <div data-testid=\"page\" />;",
+          "template": [
+            "const UnsupportedBrowser = () => <div data-testid=\"page\" />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

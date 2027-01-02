@@ -1,0 +1,92 @@
+{
+  "v": 1,
+  "components": {
+    "compare": {
+      "id": "compare",
+      "name": "Compare",
+      "docgen": {
+        "$ref": "../services/core/docgen/compare.json#/components/compare"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/compare.json#/components/compare"
+      }
+    },
+    "tests-cross-element-search": {
+      "id": "tests-cross-element-search",
+      "name": "Cross-elementsearch",
+      "docgen": {
+        "$ref": "../services/core/docgen/tests-cross-element-search.json#/components/tests-cross-element-search"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/tests-cross-element-search.json#/components/tests-cross-element-search"
+      }
+    },
+    "highlight": {
+      "id": "highlight",
+      "name": "Highlight",
+      "description": "Highlights search terms inside `targetRef` via CSS Custom Highlight API.",
+      "docgen": {
+        "$ref": "../services/core/docgen/highlight.json#/components/highlight"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/highlight.json#/components/highlight"
+      }
+    },
+    "highlightwrapper": {
+      "id": "highlightwrapper",
+      "name": "HighlightWrapper",
+      "description": "Wrapper that injects a ref into a single child for highlighting.\nThe child's own ref, if any, keeps working.",
+      "docgen": {
+        "$ref": "../services/core/docgen/highlightwrapper.json#/components/highlightwrapper"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/highlightwrapper.json#/components/highlightwrapper"
+      }
+    },
+    "highlightwrapper-child-ref": {
+      "id": "highlightwrapper-child-ref",
+      "name": "HighlightWrapper",
+      "description": "Wrapper that injects a ref into a single child for highlighting.\nThe child's own ref, if any, keeps working.",
+      "docgen": {
+        "$ref": "../services/core/docgen/highlightwrapper-child-ref.json#/components/highlightwrapper-child-ref"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/highlightwrapper-child-ref.json#/components/highlightwrapper-child-ref"
+      }
+    },
+    "tests-server-rendering": {
+      "id": "tests-server-rendering",
+      "name": "ServerRendering",
+      "docgen": {
+        "$ref": "../services/core/docgen/tests-server-rendering.json#/components/tests-server-rendering"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/tests-server-rendering.json#/components/tests-server-rendering"
+      }
+    },
+    "tests-whole-word": {
+      "id": "tests-whole-word",
+      "name": "WholeWord",
+      "docgen": {
+        "$ref": "../services/core/docgen/tests-whole-word.json#/components/tests-whole-word"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/tests-whole-word.json#/components/tests-whole-word"
+      }
+    },
+    "usehighlight-hook": {
+      "id": "usehighlight-hook",
+      "name": "UseHighlightDemo as any",
+      "docgen": {
+        "$ref": "../services/core/docgen/usehighlight-hook.json#/components/usehighlight-hook"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/usehighlight-hook.json#/components/usehighlight-hook"
+      }
+    }
+  },
+  "meta": {
+    "docgen": "react-component-meta",
+    "durationMs": 0
+  }
+}

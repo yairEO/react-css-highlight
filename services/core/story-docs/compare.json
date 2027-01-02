@@ -1,0 +1,44 @@
+{
+  "components": {
+    "compare": {
+      "id": "compare",
+      "name": "Compare",
+      "path": "./stories/Compare.stories.tsx",
+      "stories": {
+        "compare--two-elements": {
+          "id": "compare--two-elements",
+          "name": "Two Elements",
+          "snippet": "const TwoElements = () => <TwoElementsDemo />;",
+          "template": [
+            "const TwoElements = () => <TwoElementsDemo />;"
+          ]
+        },
+        "compare--words-in-separate-nodes": {
+          "id": "compare--words-in-separate-nodes",
+          "name": "Words In Separate Nodes",
+          "snippet": "const WordsInSeparateNodes = () => <WordsInSeparateNodesDemo />;",
+          "template": [
+            "const WordsInSeparateNodes = () => <WordsInSeparateNodesDemo />;"
+          ]
+        },
+        "compare--string-vs-element": {
+          "id": "compare--string-vs-element",
+          "name": "String Vs Element",
+          "snippet": "const StringVsElement = () => <StringVsElementDemo />;",
+          "template": [
+            "const StringVsElement = () => <StringVsElementDemo />;"
+          ]
+        },
+        "compare--custom-diff-algorithm": {
+          "id": "compare--custom-diff-algorithm",
+          "name": "Custom diff (Positional vs LCS)",
+          "snippet": "const CustomDiffAlgorithm = () => <CustomDiffDemo />;",
+          "template": [
+            "const CustomDiffAlgorithm = () => <CustomDiffDemo />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,5257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Components Manifest</title>
+  <style>
+      :root {
+          --bg: #0b0c10;
+          --panel: #121318;
+          --muted: #9aa0a6;
+          --fg: #e8eaed;
+          --ok: #22c55e;
+          --info: #1e88e5;
+          --err: #c62828;
+          --ok-bg: #0c1a13;
+          --info-bg: #0c1624;
+          --err-bg: #1a0e0e;
+          --chip: #1f2330;
+          --border: #2b2f3a;
+          --link: #8ab4f8;
+          --active-ring: 1px; /* 1px active ring for pills and toggles */
+      }
+
+      * {
+          box-sizing: border-box;
+      }
+
+      html,
+      body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font: 14px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Ubuntu,
+          Cantarell,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans';
+      }
+
+      .wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 16px 20px;
+      }
+
+      header {
+          position: sticky;
+          top: 0;
+          backdrop-filter: blur(6px);
+          background: color-mix(in srgb, var(--bg) 84%, transparent);
+          border-bottom: 1px solid var(--border);
+          z-index: 10;
+      }
+
+      h1 {
+          font-size: 20px;
+          margin: 0 0 6px;
+      }
+
+      .summary {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+
+      /* Top filter pills */
+      .filter-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          background: var(--panel);
+          text-decoration: none;
+          cursor: pointer;
+          user-select: none;
+          color: var(--fg);
+      }
+
+      .filter-pill.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: color-mix(in srgb, var(--ok) 18%, #000);
+      }
+
+      .filter-pill.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+      }
+
+      .filter-pill.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+      }
+
+      .filter-pill.all {
+          color: #d7dbe0;
+          border-color: var(--border);
+          background: var(--panel);
+      }
+
+      .filter-pill[aria-disabled='true'] {
+          cursor: default;
+          text-decoration: none;
+      }
+
+      .filter-pill:focus,
+      .filter-pill:active {
+          outline: none;
+          box-shadow: none;
+      }
+
+      /* Selected top pill ring via :target */
+      #filter-all:target ~ header .filter-pill[data-k='all'],
+      #filter-errors:target ~ header .filter-pill[data-k='errors'],
+      #filter-infos:target ~ header .filter-pill[data-k='infos'],
+      #filter-story-errors:target ~ header .filter-pill[data-k='story-errors'],
+      #filter-story-warnings:target ~ header .filter-pill[data-k='story-warnings'],
+      #filter-no-api:target ~ header .filter-pill[data-k='no-api'],
+      #filter-doc-errors:target ~ header .filter-pill[data-k='docs'],
+      #filter-docs:target ~ header .filter-pill[data-k='docs'] {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Hidden targets for filtering */
+      #filter-all,
+      #filter-errors,
+      #filter-infos,
+      #filter-story-errors,
+      #filter-story-warnings,
+      #filter-no-api,
+      #filter-doc-errors,
+      #filter-docs {
+          display: none;
+      }
+
+      main {
+          padding: 36px 0 40px;
+      }
+
+      .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 18px;
+      }
+
+      /* one card per row */
+
+      .card {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          /* Keep a deep-linked card clear of the sticky header when scrolled into view */
+          scroll-margin-top: 110px;
+      }
+
+      /* Highlight the card deep-linked via components.html#<manifest-id> */
+      .card:target {
+          box-shadow: 0 0 0 2px var(--info);
+          border-color: var(--info);
+      }
+
+      .head {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+      }
+
+      .title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+      }
+
+      .title h2 {
+          font-size: 16px;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .meta {
+          font-size: 12px;
+          color: var(--muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .kv {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: var(--chip);
+          border: 1px solid var(--border);
+      }
+
+      .hint {
+          color: var(--muted);
+          font-size: 12px;
+      }
+
+      .badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      /* Per-card badges: labels become toggles when clickable */
+      .badge {
+          font-size: 12px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--chip);
+          color: #d7dbe0;
+      }
+
+      .badge.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      }
+
+      .badge.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+      }
+
+      .badge.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .snippet-warning {
+          margin-top: 8px;
+          padding: 8px 10px;
+          border-radius: 8px;
+          border: 1px solid color-mix(in srgb, var(--info) 45%, var(--border));
+          background: var(--info-bg);
+          color: #b3d9ff;
+          font-size: 12px;
+      }
+
+      .as-toggle {
+          cursor: pointer;
+      }
+
+      /* 1px ring on active toggle */
+      .tg-err:checked + label.as-toggle,
+      .tg-info:checked + label.as-toggle,
+      .tg-stories:checked + label.as-toggle,
+      .tg-docs:checked + label.as-toggle,
+      .tg-subcomponents:checked + label.as-toggle,
+      .tg-content:checked + label.as-toggle,
+      .tg-props:checked + label.as-toggle {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Panels: hidden by default, shown when respective toggle checked */
+      .panels {
+          display: grid;
+          gap: 10px;
+      }
+
+      .panel {
+          display: none;
+      }
+
+      .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+
+      .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-props:checked ~ .panels .panel-props {
+          display: grid;
+      }
+
+      /* Colored notes for API error + info */
+      .note {
+          padding: 12px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+      }
+
+      .note.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+          color: #ffd1d4;
+      }
+
+      .note.info {
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+          color: #d6e8ff;
+      }
+
+      .note.ok {
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: var(--ok-bg);
+          color: var(--fg);
+      }
+
+      .note-title {
+          font-weight: 600;
+          margin-bottom: 6px;
+      }
+
+      .note-body {
+          white-space: normal;
+      }
+
+      /* Story error cards */
+      .ex {
+          padding: 10px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: #0f131b;
+      }
+
+      .ex.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+      }
+
+      .dot-ok {
+          background: var(--ok);
+      }
+
+      .dot-err {
+          background: var(--err);
+      }
+
+      .ex-name {
+          font-weight: 600;
+      }
+
+      /* Error groups (visible in errors filter) */
+      .error-groups {
+          display: none;
+          margin-bottom: 16px;
+      }
+
+      .group {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          overflow: hidden;
+      }
+
+      .group + .group {
+          margin-top: 12px;
+      }
+
+      .group-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          cursor: pointer;
+          border-bottom: 1px solid var(--border);
+      }
+
+      .group-header:hover {
+          background: #141722;
+      }
+
+      .group-title {
+          font-weight: 600;
+          flex: 1;
+      }
+
+      .group-count {
+          font-size: 12px;
+          color: var(--muted);
+      }
+
+      .group-cards {
+          display: none;
+          padding: 12px;
+      }
+
+      .group .card {
+          margin: 12px 0;
+      }
+
+      .group .card:first-child {
+          margin-top: 0;
+      }
+
+      .group .card:last-child {
+          margin-bottom: 0;
+      }
+
+      /* caret rotation */
+      .group-tg:checked + label .caret {
+          transform: rotate(90deg);
+      }
+
+      .caret {
+          transition: transform 0.15s ease;
+      }
+
+      /* toggle body */
+      .group-tg:checked ~ .group-cards {
+          display: block;
+      }
+
+      /* CSS-only filtering of cards via top pills */
+      #filter-errors:target ~ main .card:not(.has-error):not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-infos:target ~ main .card:not(.has-info) {
+          display: none;
+      }
+
+      #filter-story-errors:target ~ main .card:not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-story-warnings:target ~ main .card:not(.has-story-warning) {
+          display: none;
+      }
+
+      #filter-no-api:target ~ main .card:not(.missing-api) {
+          display: none;
+      }
+
+      #filter-doc-errors:target ~ main .card:not(.has-doc-error) {
+          display: none;
+      }
+
+      #filter-docs:target ~ main .card:has(> .tg-docs),
+      #filter-docs:target ~ main .card.is-doc {
+          display: block;
+      }
+
+      #filter-docs:target ~ main .card:not(:has(> .tg-docs)):not(.is-doc) {
+          display: none;
+      }
+
+      #filter-all:target ~ main .card {
+          display: block;
+      }
+
+      /* In errors view, hide standalone component-error cards in the regular grid (they will appear in groups) */
+      #filter-errors:target ~ main .grid .card.has-error {
+          display: none;
+      }
+
+      /* Show grouped section only in errors view */
+      #filter-errors:target ~ main .error-groups {
+          display: block;
+      }
+
+      /* Section titles */
+      .section-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--muted);
+          margin: 24px 0 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid var(--border);
+      }
+      .section-title:first-child {
+          margin-top: 0;
+      }
+
+      /* When a toggle is checked, show the corresponding panel */
+      .card > .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+      
+      .card > .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+      }
+      
+      .card > .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+      }
+
+      .card > .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+      }
+
+      .card > .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+      }
+
+      .card > .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+      }
+
+      /* Add vertical spacing around panels only when any panel is visible */
+      .card > .tg-err:checked ~ .panels,
+      .card > .tg-info:checked ~ .panels,
+      .card > .tg-stories:checked ~ .panels,
+      .card > .tg-docs:checked ~ .panels,
+      .card > .tg-subcomponents:checked ~ .panels,
+      .card > .tg-content:checked ~ .panels,
+      .card > .tg-props:checked ~ .panels {
+          margin: 10px 0;
+      }
+
+      /* Optional: a subtle 1px ring on the active badge, using :has() if available */
+      @supports selector(.card:has(.tg-err:checked)) {
+          .card:has(.tg-err:checked) label[for$='-err'],
+          .card:has(.tg-info:checked) label[for$='-info'],
+          .card:has(.tg-stories:checked) label[for$='-stories'],
+          .card:has(.tg-docs:checked) label[for$='-docs'],
+          .card:has(.tg-subcomponents:checked) label[for$='-subcomponents'],
+          .card:has(.tg-content:checked) label[for$='-content'],
+          .card:has(.tg-props:checked) label[for$='-props'] {
+              box-shadow: 0 0 0 1px currentColor;
+              border-color: currentColor;
+          }
+      }
+
+      /* Wrap long lines in code blocks at ~120 characters */
+      pre, code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          overflow-x: auto; /* fallback for extremely long tokens */
+          margin: 8px 0 0;
+      }
+      pre > code {
+          display: block;
+          white-space: inherit;
+          overflow-wrap: inherit;
+          word-break: inherit;
+          inline-size: min(100%, 120ch);
+      }
+
+      /* MDX content container for docs */
+      .mdx-content {
+          background: #0f131b;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+          max-height: 400px;
+          overflow-y: auto;
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<!-- Hidden targets for the top-level filters -->
+<span id="filter-all"></span>
+<span id="filter-errors"></span>
+<span id="filter-infos"></span>
+<span id="filter-story-errors"></span>
+<span id="filter-story-warnings"></span>
+<span id="filter-no-api"></span>
+<span id="filter-doc-errors"></span>
+<span id="filter-docs"></span>
+<header>
+  <div class="wrap">
+    <h1>Manifest Debugger</h1>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">5/8 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">5/8 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">5/34 story errors</a></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="note ok" style="margin-bottom: 16px;">
+              Using <code>react-component-meta</code>. Generation took <strong>0.0s</strong>.
+            </div>
+    <h2 class="section-title">Components</h2>
+    <div class="grid" role="list">
+      
+<article
+  id="compare"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Compare">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Compare</h2>
+      <div class="badges">
+        <label for="c-0-compare-err" class="badge err as-toggle">API error</label>
+        <label for="c-0-compare-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-0-compare-stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Compare.stories.tsx">compare · ./stories/Compare.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-0-compare-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-0-compare-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-0-compare-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Compare.stories.tsx: (379:0)
+&gt; 379 | const meta = {
+      | ^
+
+./stories/Compare.stories.tsx:
+import { useEffect, useRef, useState } from &quot;react&quot;;
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+import {
+  type CompareController,
+  type CustomDiffResult,
+  createCompareHighlight,
+  type DiffFn,
+  type DiffRange,
+  positionalDiffFn,
+} from &quot;../src/index&quot;;
+import &quot;../src/Highlight.css&quot;;
+
+const box = {
+  root: { maxWidth: 520, fontFamily: &quot;system-ui, sans-serif&quot; } as const,
+  lead: { margin: &quot;0 0 12px&quot;, fontSize: 14, lineHeight: 1.5 } as const,
+  meta: { margin: &quot;0 0 8px&quot;, fontSize: 13 } as const,
+  grid: { display: &quot;grid&quot;, gridTemplateColumns: &quot;1fr 1fr&quot;, gap: 12 } as const,
+  panel: {
+    border: &quot;1px solid #cbd5e1&quot;,
+    borderRadius: 8,
+    minHeight: 56,
+    padding: 12,
+  } as const,
+  editable: { outlineOffset: 2 } as const,
+  hint: { marginTop: 12, fontSize: 12, opacity: 0.75 } as const,
+  /** Outline only so Storybook viewers see per-word wrappers; unrelated to highlighting. */
+  wordChunk: {
+    outline: &quot;1px dotted #cbd5e1&quot;,
+    outlineOffset: 2,
+    borderRadius: 2,
+  } as const,
+  toolbar: {
+    display: &quot;flex&quot;,
+    gap: 8,
+    margin: &quot;0 0 12px&quot;,
+    flexWrap: &quot;wrap&quot;,
+  } as const,
+  algoBtn: {
+    border: &quot;1px solid #cbd5e1&quot;,
+    borderRadius: 6,
+    padding: &quot;6px 12px&quot;,
+    fontSize: 13,
+    background: &quot;#fff&quot;,
+    cursor: &quot;pointer&quot;,
+  } as const,
+  algoBtnActive: {
+    background: &quot;#0f172a&quot;,
+    color: &quot;#fff&quot;,
+    borderColor: &quot;#0f172a&quot;,
+  } as const,
+  callout: {
+    margin: &quot;0 0 12px&quot;,
+    padding: 10,
+    fontSize: 12.5,
+    lineHeight: 1.5,
+    background: &quot;#f8fafc&quot;,
+    border: &quot;1px solid #e2e8f0&quot;,
+    borderRadius: 6,
+  } as const,
+};
+
+function setDiffText(ref: React.RefObject&lt;HTMLSpanElement | null&gt;, count: number) {
+  const el = ref.current;
+  if (el) el.textContent = String(count);
+}
+
+/** Two DOM roots: `highlight-diff-base` (left) vs `highlight-diff-compare` (right). */
+function TwoElementsDemo() {
+  const baseRef = useRef&lt;HTMLDivElement&gt;(null);
+  const compareRef = useRef&lt;HTMLDivElement&gt;(null);
+  const diffRef = useRef&lt;HTMLSpanElement&gt;(null);
+
+  useEffect(() =&gt; {
+    const base = baseRef.current;
+    const compare = compareRef.current;
+    if (!base || !compare) return;
+
+    const ctrl = createCompareHighlight(base, compare, {
+      onDiffChange: (c) =&gt; setDiffText(diffRef, c),
+      onError: (err) =&gt; console.warn(&quot;Compare story:&quot;, err.message),
+    });
+    return () =&gt; ctrl.destroy();
+  }, []);
+
+  return (
+    &lt;div style={box.root}&gt;
+      &lt;p style={box.lead}&gt;
+        Compares two elements’ flattened text character-by-character. Mismatches show as
+        &lt;code style={{ marginInline: 4 }}&gt;::highlight(highlight-diff-base)&lt;/code&gt;
+        on the left (reference) and
+        &lt;code style={{ marginInline: 4 }}&gt;::highlight(highlight-diff-compare)&lt;/code&gt;
+        on the right; no markup is injected.
+      &lt;/p&gt;
+      &lt;p style={box.meta}&gt;
+        Differing positions: &lt;span ref={diffRef} style={{ fontWeight: 700 }}&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div style={box.grid}&gt;
+        &lt;div ref={baseRef} style={box.panel}&gt;
+          Hello, world.
+        &lt;/div&gt;
+        &lt;div ref={compareRef} style={box.panel}&gt;
+          Hello, kitty.
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p style={box.hint}&gt;Positional diff; base left, modified right.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+/** Same strings as TwoElements, but each word lives in its own element (multiple text nodes). */
+function WordsInSeparateNodesDemo() {
+  const baseRef = useRef&lt;HTMLDivElement&gt;(null);
+  const compareRef = useRef&lt;HTMLDivElement&gt;(null);
+  const diffRef = useRef&lt;HTMLSpanElement&gt;(null);
+
+  useEffect(() =&gt; {
+    const base = baseRef.current;
+    const compare = compareRef.current;
+    if (!base || !compare) return;
+
+    const ctrl = createCompareHighlight(base, compare, {
+      onDiffChange: (c) =&gt; setDiffText(diffRef, c),
+      onError: (err) =&gt; console.warn(&quot;Compare story:&quot;, err.message),
+    });
+    return () =&gt; ctrl.destroy();
+  }, []);
+
+  return (
+    &lt;div style={box.root}&gt;
+      &lt;p style={box.lead}&gt;
+        Same compare as TwoElements (“Hello, world.” vs “Hello, kitty.”), but each word is wrapped
+        in its own inline node. Flattened text—and the positional diff—is unchanged; highlights
+        are still clipped to real text-node ranges (dotted outlines only illustrate where words sit
+        in the DOM).
+      &lt;/p&gt;
+      &lt;p style={box.meta}&gt;
+        Differing positions: &lt;span ref={diffRef} style={{ fontWeight: 700 }}&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div style={box.grid}&gt;
+        &lt;div ref={baseRef} style={box.panel}&gt;
+          &lt;span style={box.wordChunk}&gt;Hello,&lt;/span&gt; &lt;span style={box.wordChunk}&gt;world.&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div ref={compareRef} style={box.panel}&gt;
+          &lt;span style={box.wordChunk}&gt;Hallo,&lt;/span&gt; &lt;span style={box.wordChunk}&gt;kitty.&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p style={box.hint}&gt;Diff count matches TwoElements; paint splits across spans as needed.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+/** Fixed reference string vs one live subtree (highlights DOM only). */
+function StringVsElementDemo() {
+  const liveRef = useRef&lt;HTMLDivElement&gt;(null);
+  const diffRef = useRef&lt;HTMLSpanElement&gt;(null);
+
+  useEffect(() =&gt; {
+    const live = liveRef.current;
+    if (!live) return;
+
+    const ctrl = createCompareHighlight(&quot;Hello, world.&quot;, live, {
+      onDiffChange: (c) =&gt; setDiffText(diffRef, c),
+      onError: (err) =&gt; console.warn(&quot;Compare story:&quot;, err.message),
+    });
+    const onInput = () =&gt; ctrl.refresh();
+    live.addEventListener(&quot;input&quot;, onInput);
+    return () =&gt; {
+      live.removeEventListener(&quot;input&quot;, onInput);
+      ctrl.destroy();
+    };
+  }, []);
+
+  return (
+    &lt;div style={box.root}&gt;
+      &lt;p style={box.lead}&gt;
+        &quot;Reference&quot; is a plain string (expected text without its own DOM). Only the editable
+        element is painted—the string participates in counting diffs but has no ranges to highlight.
+      &lt;/p&gt;
+      &lt;p style={box.meta}&gt;
+        Reference: &lt;code&gt;Hello, world.&lt;/code&gt;
+      &lt;/p&gt;
+      &lt;p style={box.meta}&gt;
+        Differing positions: &lt;span ref={diffRef} style={{ fontWeight: 700 }}&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div
+        ref={liveRef}
+        contentEditable
+        suppressContentEditableWarning
+        style={{ ...box.panel, ...box.editable }}
+      &gt;
+        Hello, kitty.
+      &lt;/div&gt;
+      &lt;p style={box.hint}&gt;Edit box; refresh on input.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+/**
+ * Char-level LCS diff via DP table + backtrack — quadratic time/space, fine for short
+ * demo strings (&lt;~1k chars). Production code should pull in `fast-diff` /
+ * `diff-match-patch` (Myers, ~linear) instead. Kept inline here so the example has
+ * zero deps and you can read the full `DiffFn` contract end-to-end.
+ *
+ * Edit script: `equal` skipped, `delete` → baseRanges, `insert` → compareRanges.
+ * Adjacent same-kind ops are coalesced into single ranges as we walk forward.
+ */
+const lcsDiffFn: DiffFn = (baseText, compareText): CustomDiffResult =&gt; {
+  const n = baseText.length;
+  const m = compareText.length;
+
+  // dp[i][j] = LCS length of baseText[0..i) vs compareText[0..j)
+  const dp: Uint16Array[] = [];
+  for (let i = 0; i &lt;= n; i++) dp.push(new Uint16Array(m + 1));
+  for (let i = 1; i &lt;= n; i++) {
+    for (let j = 1; j &lt;= m; j++) {
+      dp[i][j] =
+        baseText.charCodeAt(i - 1) === compareText.charCodeAt(j - 1)
+          ? dp[i - 1][j - 1] + 1
+          : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+
+  type Op = &quot;eq&quot; | &quot;del&quot; | &quot;ins&quot;;
+  const ops: Op[] = [];
+  let i = n;
+  let j = m;
+  while (i &gt; 0 &amp;&amp; j &gt; 0) {
+    if (baseText.charCodeAt(i - 1) === compareText.charCodeAt(j - 1)) {
+      ops.push(&quot;eq&quot;);
+      i--;
+      j--;
+    } else if (dp[i - 1][j] &gt;= dp[i][j - 1]) {
+      ops.push(&quot;del&quot;);
+      i--;
+    } else {
+      ops.push(&quot;ins&quot;);
+      j--;
+    }
+  }
+  while (i-- &gt; 0) ops.push(&quot;del&quot;);
+  while (j-- &gt; 0) ops.push(&quot;ins&quot;);
+  ops.reverse();
+
+  const baseRanges: DiffRange[] = [];
+  const compareRanges: DiffRange[] = [];
+  let bi = 0;
+  let ci = 0;
+  let edits = 0;
+
+  for (const op of ops) {
+    if (op === &quot;eq&quot;) {
+      bi++;
+      ci++;
+      continue;
+    }
+    edits++;
+    if (op === &quot;del&quot;) {
+      const last = baseRanges[baseRanges.length - 1];
+      if (last &amp;&amp; last.end === bi) last.end++;
+      else baseRanges.push({ start: bi, end: bi + 1 });
+      bi++;
+    } else {
+      const last = compareRanges[compareRanges.length - 1];
+      if (last &amp;&amp; last.end === ci) last.end++;
+      else compareRanges.push({ start: ci, end: ci + 1 });
+      ci++;
+    }
+  }
+
+  return { baseRanges, compareRanges, diffCount: edits };
+};
+
+type Algo = &quot;positional&quot; | &quot;lcs&quot;;
+
+const ALGOS: { id: Algo; label: string; fn: DiffFn; unit: string }[] = [
+  { id: &quot;positional&quot;, label: &quot;Positional&quot;, fn: positionalDiffFn, unit: &quot;differing positions&quot; },
+  { id: &quot;lcs&quot;, label: &quot;LCS (edit-script)&quot;, fn: lcsDiffFn, unit: &quot;edit operations&quot; },
+];
+
+/**
+ * Toggle the `diff` option live via `ctrl.update({ diff })`. Same DOM, same
+ * controller — just swap the algorithm and the visual diff transforms. Try
+ * inserting a word in the middle of the compare side: positional paints
+ * everything downstream, LCS paints only the inserted region.
+ */
+function CustomDiffDemo() {
+  const baseRef = useRef&lt;HTMLDivElement&gt;(null);
+  const compareRef = useRef&lt;HTMLDivElement&gt;(null);
+  const diffRef = useRef&lt;HTMLSpanElement&gt;(null);
+  const ctrlRef = useRef&lt;CompareController | null&gt;(null);
+  const [algo, setAlgo] = useState&lt;Algo&gt;(&quot;positional&quot;);
+
+  useEffect(() =&gt; {
+    const base = baseRef.current;
+    const compare = compareRef.current;
+    if (!base || !compare) return;
+
+    const ctrl = createCompareHighlight(base, compare, {
+      onDiffChange: (c) =&gt; setDiffText(diffRef, c),
+      onError: (err) =&gt; console.warn(&quot;Compare story:&quot;, err.message),
+    });
+    ctrlRef.current = ctrl;
+
+    const onInput = () =&gt; ctrl.refresh();
+    compare.addEventListener(&quot;input&quot;, onInput);
+
+    return () =&gt; {
+      compare.removeEventListener(&quot;input&quot;, onInput);
+      ctrl.destroy();
+      ctrlRef.current = null;
+    };
+  }, []);
+
+  useEffect(() =&gt; {
+    const found = ALGOS.find((a) =&gt; a.id === algo);
+    if (found) ctrlRef.current?.update({ diff: found.fn });
+  }, [algo]);
+
+  const active = ALGOS.find((a) =&gt; a.id === algo) ?? ALGOS[0];
+
+  return (
+    &lt;div style={box.root}&gt;
+      &lt;p style={box.lead}&gt;
+        Live algorithm swap via &lt;code&gt;ctrl.update(&amp;#123; diff &amp;#125;)&lt;/code&gt;. The default
+        positional diff compares index-by-index — any insertion shifts every downstream
+        position into the diff. An LCS-based edit-script aligns equal substrings and
+        paints only the actual insertions / deletions.
+      &lt;/p&gt;
+      &lt;div style={box.callout}&gt;
+        &lt;strong&gt;Try it:&lt;/strong&gt; click into the right panel and insert a word near the
+        start (e.g. type &lt;code&gt;&quot;dear &quot;&lt;/code&gt; after the comma). Toggle algorithms — the
+        same edit looks dramatically different.
+      &lt;/div&gt;
+      &lt;div style={box.toolbar} role=&quot;radiogroup&quot; aria-label=&quot;Diff algorithm&quot;&gt;
+        {ALGOS.map((a) =&gt; (
+          &lt;button
+            key={a.id}
+            type=&quot;button&quot;
+            role=&quot;radio&quot;
+            aria-checked={algo === a.id}
+            onClick={() =&gt; setAlgo(a.id)}
+            style={{
+              ...box.algoBtn,
+              ...(algo === a.id ? box.algoBtnActive : {}),
+            }}
+          &gt;
+            {a.label}
+          &lt;/button&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;p style={box.meta}&gt;
+        Algorithm: &lt;code&gt;{active.label}&lt;/code&gt; &amp;middot;{&quot; &quot;}
+        &lt;span ref={diffRef} style={{ fontWeight: 700 }}&gt;
+          0
+        &lt;/span&gt;{&quot; &quot;}
+        {active.unit}
+      &lt;/p&gt;
+      &lt;div style={box.grid}&gt;
+        &lt;div ref={baseRef} style={box.panel}&gt;
+          Hello, world!
+        &lt;/div&gt;
+        &lt;div
+          ref={compareRef}
+          contentEditable
+          suppressContentEditableWarning
+          style={{ ...box.panel, ...box.editable }}
+        &gt;
+          Hello, dear world!
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p style={box.hint}&gt;
+        Left = base (reference). Right = compare (editable). Switching the algorithm
+        triggers a recompute via &lt;code&gt;COMPARE_RECOMPUTE_KEYS&lt;/code&gt;.
+      &lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+const meta = {
+  title: &quot;Compare&quot;,
+  parameters: {
+    layout: &quot;centered&quot;,
+    docs: {
+      description: {
+        component:
+          &quot;Character-level positional compare via `createCompareHighlight` (DOM and/or string), &quot; +
+          &quot;plus pluggable `diff` option for LCS / Myers / custom edit-script algorithms. &quot; +
+          &quot;See README: String comparison (positional diff) and Custom diff algorithms.&quot;,
+      },
+    },
+  },
+} satisfies Meta;
+
+export default meta;
+
+type Story = StoryObj&lt;typeof meta&gt;;
+
+export const TwoElements: Story = {
+  tags: [&quot;visual&quot;],
+  render: () =&gt; &lt;TwoElementsDemo /&gt;,
+};
+
+export const WordsInSeparateNodes: Story = {
+  tags: [&quot;visual&quot;],
+  render: () =&gt; &lt;WordsInSeparateNodesDemo /&gt;,
+};
+
+export const StringVsElement: Story = {
+  tags: [&quot;visual&quot;],
+  render: () =&gt; &lt;StringVsElementDemo /&gt;,
+};
+
+export const CustomDiffAlgorithm: Story = {
+  tags: [&quot;visual&quot;],
+  name: &quot;Custom diff (Positional vs LCS)&quot;,
+  render: () =&gt; &lt;CustomDiffDemo /&gt;,
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Compare } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Two Elements</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TwoElements = () =&gt; &lt;TwoElementsDemo /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Words In Separate Nodes</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WordsInSeparateNodes = () =&gt; &lt;WordsInSeparateNodesDemo /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">String Vs Element</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const StringVsElement = () =&gt; &lt;StringVsElementDemo /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Custom diff (Positional vs LCS)</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CustomDiffAlgorithm = () =&gt; &lt;CustomDiffDemo /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="tests-cross-element-search"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Cross-elementsearch">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Cross-elementsearch</h2>
+      <div class="badges">
+        <label for="c-1-tests-cross-element-search-err" class="badge err as-toggle">API error</label>
+        <label for="c-1-tests-cross-element-search-info" class="badge info as-toggle">1 info</label>
+        <label for="c-1-tests-cross-element-search-stories" class="badge ok as-toggle">5 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/CrossElementSearch.stories.tsx">tests-cross-element-search · ./stories/CrossElementSearch.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-1-tests-cross-element-search-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-1-tests-cross-element-search-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-1-tests-cross-element-search-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/CrossElementSearch.stories.tsx: (6:0)
+&gt; 6 | const meta: Meta = {
+    | ^
+
+./stories/CrossElementSearch.stories.tsx:
+import { useRef } from &quot;react&quot;;
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+import { expect, waitFor } from &quot;storybook/test&quot;;
+import Highlight, { findTextMatches } from &quot;../src&quot;;
+
+const meta: Meta = {
+  title: &quot;Tests/Cross-element search&quot;,
+  tags: [&quot;!dev&quot;, &quot;!autodocs&quot;],
+};
+
+export default meta;
+type Story = StoryObj;
+
+type FindOptions = {
+  caseSensitive?: boolean;
+  wholeWord?: boolean;
+  max?: number;
+  ignoredTags?: string[];
+};
+
+/** Texts of the matches that `search` finds in `html` */
+function find(
+  root: HTMLElement,
+  html: string,
+  search: string | string[],
+  { caseSensitive, wholeWord, max, ignoredTags }: FindOptions = {}
+) {
+  root.innerHTML = html;
+  const terms = [search].flat();
+  const matches = findTextMatches(root, terms, caseSensitive, wholeWord, max, ignoredTags);
+
+  matches.forEach(({ text, range, index }, i) =&gt; {
+    expect(range.toString()).toBe(text);
+    expect(index).toBe(i);
+  });
+
+  return matches.map(({ text }) =&gt; text);
+}
+
+/** React renders `Hello {name}` as two text nodes */
+export const PaintsAcrossTextNodes: Story = {
+  render: () =&gt; {
+    const targetRef = useRef&lt;HTMLDivElement&gt;(null);
+    const name = &quot;Bob&quot;;
+
+    return (
+      &lt;div&gt;
+        &lt;Highlight search={[&quot;Hello Bob&quot;, &quot;split&quot;]} targetRef={targetRef} /&gt;
+        &lt;div ref={targetRef}&gt;
+          &lt;p&gt;Hello {name}&lt;/p&gt;
+          &lt;p&gt;sp&lt;b&gt;l&lt;i&gt;i&lt;/i&gt;&lt;/b&gt;t&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    );
+  },
+  play: async () =&gt; {
+    await waitFor(() =&gt;
+      expect([...(CSS.highlights.get(&quot;highlight&quot;) ?? [])].map(String)).toEqual([
+        &quot;Hello Bob&quot;,
+        &quot;split&quot;,
+      ])
+    );
+  },
+};
+
+export const JoinsInlineElements: Story = {
+  render: () =&gt; &lt;div /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const root = canvasElement.appendChild(document.createElement(&quot;div&quot;));
+
+    await expect(find(root, &quot;&lt;p&gt;Hel&lt;b&gt;lo&lt;/b&gt;&lt;/p&gt;&quot;, &quot;Hello&quot;)).toEqual([&quot;Hello&quot;]);
+    await expect(find(root, &quot;&lt;b&gt;Hello&lt;/b&gt; &lt;b&gt;World&lt;/b&gt;&quot;, &quot;Hello World&quot;)).toEqual([
+      &quot;Hello World&quot;,
+    ]);
+    await expect(find(root, &quot;Hel&lt;!-- --&gt;lo&quot;, &quot;Hello&quot;)).toEqual([&quot;Hello&quot;]);
+    await expect(
+      find(root, &#39;Hel&lt;span style=&quot;display:contents&quot;&gt;lo&lt;/span&gt;&#39;, &quot;Hello&quot;)
+    ).toEqual([&quot;Hello&quot;]);
+  },
+};
+
+export const KeepsBlocksApart: Story = {
+  render: () =&gt; &lt;div /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const root = canvasElement.appendChild(document.createElement(&quot;div&quot;));
+
+    for (const html of [
+      &quot;&lt;p&gt;Hel&lt;/p&gt;&lt;p&gt;lo&lt;/p&gt;&quot;,
+      &quot;Hel&lt;div&gt;lo&lt;/div&gt;&quot;,
+      &quot;&lt;div&gt;Hel&lt;/div&gt;lo&quot;,
+      &quot;&lt;span&gt;Hel&lt;div&gt;&lt;/div&gt;lo&lt;/span&gt;&quot;,
+      &quot;&lt;b&gt;&lt;div&gt;Hel&lt;/div&gt;&lt;/b&gt;lo&quot;,
+      &quot;Hel&lt;br&gt;lo&quot;,
+      &quot;&lt;table&gt;&lt;tr&gt;&lt;td&gt;Hel&lt;/td&gt;&lt;td&gt;lo&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&quot;,
+      &#39;Hel&lt;span style=&quot;display:block&quot;&gt;lo&lt;/span&gt;&#39;,
+      &#39;&lt;div style=&quot;display:flex&quot;&gt;&lt;span&gt;Hel&lt;/span&gt;&lt;span&gt;lo&lt;/span&gt;&lt;/div&gt;&#39;,
+      &quot;&lt;button&gt;Hel&lt;/button&gt;&lt;button&gt;lo&lt;/button&gt;&quot;,
+    ]) {
+      await expect(find(root, html, &quot;Hello&quot;), html).toEqual([]);
+      await expect(find(root, html, [&quot;Hel&quot;, &quot;lo&quot;]), html).toEqual([&quot;Hel&quot;, &quot;lo&quot;]);
+    }
+  },
+};
+
+export const SkipsIgnoredTags: Story = {
+  render: () =&gt; &lt;div /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const root = canvasElement.appendChild(document.createElement(&quot;div&quot;));
+    const ignoredTags = [&quot;code&quot;];
+
+    await expect(find(root, &quot;Hel&lt;script&gt;x&lt;/script&gt;lo&quot;, &quot;Hello&quot;)).toEqual([]);
+    await expect(
+      find(root, &quot;Hel&lt;code&gt;x&lt;/code&gt;lo&quot;, [&quot;Hello&quot;, &quot;Helxlo&quot;, &quot;x&quot;], { ignoredTags })
+    ).toEqual([]);
+    await expect(
+      find(root, &quot;&lt;code&gt;a&lt;b&gt;x&lt;/b&gt;&lt;/code&gt;&lt;b&gt;x&lt;/b&gt;&quot;, &quot;x&quot;, { ignoredTags })
+    ).toEqual([&quot;x&quot;]);
+    await expect(find(root, &quot;&lt;svg&gt;&lt;text&gt;x&lt;/text&gt;&lt;/svg&gt;&quot;, &quot;x&quot;)).toEqual([]);
+
+    root.innerHTML = &quot;&lt;code&gt;x&lt;/code&gt;&quot;;
+    const code = root.querySelector(&quot;code&quot;)!;
+    await expect(
+      findTextMatches(code, [&quot;x&quot;], false, false, 9, ignoredTags)
+    ).toEqual([]);
+  },
+};
+
+export const KeepsOptions: Story = {
+  render: () =&gt; &lt;div /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const root = canvasElement.appendChild(document.createElement(&quot;div&quot;));
+    const html = &quot;&lt;p&gt;c&lt;b&gt;at&lt;/b&gt; C&lt;b&gt;at&lt;/b&gt; c&lt;b&gt;at&lt;/b&gt;s&lt;/p&gt;&lt;p&gt;cat&lt;/p&gt;&quot;;
+
+    await expect(find(root, html, &quot;cat&quot;)).toEqual([&quot;cat&quot;, &quot;Cat&quot;, &quot;cat&quot;, &quot;cat&quot;]);
+    await expect(find(root, html, &quot;cat&quot;, { caseSensitive: true })).toHaveLength(3);
+    await expect(find(root, html, &quot;cat&quot;, { wholeWord: true })).toEqual([
+      &quot;cat&quot;,
+      &quot;Cat&quot;,
+      &quot;cat&quot;,
+    ]);
+    await expect(find(root, html, [&quot;cats&quot;, &quot;cat&quot;], { max: 3 })).toEqual([
+      &quot;cats&quot;,
+      &quot;cat&quot;,
+      &quot;Cat&quot;,
+    ]);
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Highlight } from 'react-css-highlight';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Paints Across Text Nodes</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">React renders `Hello {name}` as two text nodes</div>
+              <pre><code>const PaintsAcrossTextNodes = () =&gt; {
+  const targetRef = useRef&lt;HTMLDivElement&gt;(null);
+  const name = &quot;Bob&quot;;
+
+  return (
+    &lt;div&gt;
+      &lt;Highlight search={[&quot;Hello Bob&quot;, &quot;split&quot;]} targetRef={targetRef} /&gt;
+      &lt;div ref={targetRef}&gt;
+        &lt;p&gt;Hello {name}&lt;/p&gt;
+        &lt;p&gt;sp&lt;b&gt;l&lt;i&gt;i&lt;/i&gt;&lt;/b&gt;t&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Joins Inline Elements</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const JoinsInlineElements = () =&gt; &lt;div /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Keeps Blocks Apart</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const KeepsBlocksApart = () =&gt; &lt;div /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Skips Ignored Tags</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SkipsIgnoredTags = () =&gt; &lt;div /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Keeps Options</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const KeepsOptions = () =&gt; &lt;div /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="highlight"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Highlight">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Highlight</h2>
+      <div class="badges">
+        <label for="c-2-highlight-props" class="badge ok as-toggle">11 prop types</label>
+        
+        <label for="c-2-highlight-stories" class="badge ok as-toggle">12 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Highlight.stories.tsx">highlight · ./stories/Highlight.stories.tsx</div>
+    
+    <div class="hint">Highlights search terms inside `targetRef` via CSS Custom Highlight API.</div>
+    <div class="kv"><span class="chip">see: {@link useHighlight}</span></div>
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-2-highlight-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-2-highlight-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">11 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::default</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>caseSensitive?: boolean
+
+/**
+ * Debounce in ms before running compute/register cycle.
+ * 0 = immediate (after microtask coalescing).
+ */
+debounce?: number
+
+highlightName?: string
+
+/**
+ * Extra tag names merged with IGNORED_TAG_NAMES; descendant text skipped
+ */
+ignoredTags?: string[]
+
+maxHighlights?: number
+
+/**
+ * Error callback
+ */
+onError?: HighlightErrorHandler
+
+onHighlightChange?: HighlightChangeHandler
+
+/**
+ * Fired after idle registration applies ranges to CSS.highlights
+ */
+onPaint?: (info: { matchCount: number; }) =&gt; void
+
+search: string | string[]
+
+targetRef: RefObject&lt;HTMLElement | null&gt;
+
+wholeWord?: boolean</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Highlight } from 'react-css-highlight';
+import { StrictMode } from 'react';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Single Term</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Basic single term highlight</div>
+              <pre><code>const SingleTerm = () =&gt; {
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;Highlight search=&quot;Highlight&quot; targetRef={contentRef} /&gt;
+      &lt;div ref={contentRef}&gt;
+        {AboutHighlightComponentContent}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Multiple Terms</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Multiple search terms highlighted at once</div>
+              <pre><code>const MultipleTerms = () =&gt; {
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;Highlight search={[&quot;error&quot;, &quot;warning&quot;, &quot;success&quot;]} targetRef={contentRef} /&gt;
+      &lt;div ref={contentRef}&gt;
+        {SystemLogContent}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Interactive Search</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Interactive search with case sensitivity toggle</div>
+              <pre><code>const InteractiveSearch = () =&gt; {
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+  const [searchTerm, setSearchTerm] = useState(&quot;data&quot;);
+  const [caseSensitive, setCaseSensitive] = useState(false);
+  const [matchCount, setMatchCount] = useState(0);
+  const [debounceMs, setDebounceMs] = useState(100);
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;div
+        style={{
+          marginBottom: 16,
+          display: &quot;flex&quot;,
+          flexDirection: &quot;column&quot;,
+          gap: 8,
+        }}
+      &gt;
+        &lt;div&gt;
+          &lt;input
+            type=&quot;text&quot;
+            value={searchTerm}
+            onChange={(e) =&gt; setSearchTerm(e.target.value)}
+            placeholder=&quot;Search...&quot;
+            style={{
+              padding: &quot;8px 12px&quot;,
+              fontSize: 14,
+              border: &quot;1px solid #ccc&quot;,
+              borderRadius: 4,
+              width: &quot;100%&quot;,
+            }}
+          /&gt;
+        &lt;/div&gt;
+        &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: 22 }}&gt;
+          &lt;label style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: 4 }}&gt;
+            &lt;input
+              type=&quot;checkbox&quot;
+              checked={caseSensitive}
+              onChange={(e) =&gt; setCaseSensitive(e.target.checked)}
+            /&gt;
+            Case sensitive
+          &lt;/label&gt;
+          &lt;label
+            style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: 8, fontSize: 14 }}
+          &gt;
+            Debounce (ms):
+            &lt;input
+              type=&quot;number&quot;
+              value={debounceMs}
+              onChange={(e) =&gt; setDebounceMs(Number(e.target.value))}
+              min=&quot;0&quot;
+              max=&quot;1000&quot;
+              step=&quot;50&quot;
+              style={{ width: 80, padding: 4, fontSize: 14 }}
+            /&gt;
+          &lt;/label&gt;
+          &lt;span style={{ marginLeft: &quot;auto&quot;, fontSize: 14, color: &quot;#666&quot; }}&gt;
+            {matchCount} matches
+          &lt;/span&gt;
+        &lt;/div&gt;
+        &lt;p style={{ fontSize: 12, color: &quot;#888&quot;, margin: 0 }}&gt;
+          💡 Highlights update &lt;strong&gt;{debounceMs}ms&lt;/strong&gt; after you stop
+          typing. Try typing quickly to see the debounce in action!
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;Highlight
+        search={searchTerm}
+        targetRef={contentRef}
+        caseSensitive={caseSensitive}
+        debounce={debounceMs}
+        onHighlightChange={setMatchCount}
+      /&gt;
+
+      &lt;div ref={contentRef}&gt;
+        {DataProcessingContent}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Whole Word Match</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Whole word matching</div>
+              <pre><code>const WholeWordMatch = () =&gt; {
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+  const [wholeWord, setWholeWord] = useState(false);
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;div style={{ marginBottom: 16 }}&gt;
+        &lt;label style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: 8 }}&gt;
+          &lt;input
+            type=&quot;checkbox&quot;
+            checked={wholeWord}
+            onChange={(e) =&gt; setWholeWord(e.target.checked)}
+          /&gt;
+          Match whole words only (search for &quot;cat&quot;)
+        &lt;/label&gt;
+      &lt;/div&gt;
+
+      &lt;Highlight search=&quot;cat&quot; targetRef={contentRef} wholeWord={wholeWord} /&gt;
+
+      &lt;div ref={contentRef}&gt;
+        {WholeWordExampleContent}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Custom Style</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Custom highlight style using highlightName prop</div>
+              <pre><code>const CustomStyle = () =&gt; {
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;style&gt;
+        {`
+            ::highlight(custom-pink) {
+              background-color: #ff69b480;
+              color: #000;
+              text-decoration: underline wavy;
+            }
+          `}
+      &lt;/style&gt;
+
+      &lt;Highlight
+        search=&quot;important&quot;
+        targetRef={contentRef}
+        highlightName=&quot;custom-pink&quot;
+      /&gt;
+
+      &lt;div ref={contentRef}&gt;
+        {CustomStylingContent}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Multiple Highlights</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Multiple Highlight components with different styles</div>
+              <pre><code>const MultipleHighlights = () =&gt; {
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+  // CSS.highlights API is used internally by the Highlight component
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;Highlight
+        search=&quot;error&quot;
+        targetRef={contentRef}
+        highlightName=&quot;highlight-error&quot;
+      /&gt;
+      &lt;Highlight
+        search=&quot;warning&quot;
+        targetRef={contentRef}
+        highlightName=&quot;highlight-warning&quot;
+      /&gt;
+      &lt;Highlight
+        search=&quot;success&quot;
+        targetRef={contentRef}
+        highlightName=&quot;highlight-success&quot;
+      /&gt;
+
+      &lt;div ref={contentRef}&gt;
+        {SystemStatusContent}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Closable Panel</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">The target is a panel that closes and opens, so `targetRef` points to a new element each time</div>
+              <pre><code>const ClosablePanel = () =&gt; {
+  const panelRef = useRef&lt;HTMLDivElement&gt;(null);
+  const [isOpen, setIsOpen] = useState(true);
+
+  return (
+    &lt;div style={{ width: 600, minHeight: 200 }}&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; setIsOpen(!isOpen)}&gt;
+        {isOpen ? &quot;Close panel&quot; : &quot;Open panel&quot;}
+      &lt;/button&gt;
+
+      &lt;Highlight search=&quot;important&quot; targetRef={panelRef} /&gt;
+
+      {isOpen &amp;&amp; (
+        &lt;div ref={panelRef}&gt;
+          {CustomStylingContent}
+        &lt;/div&gt;
+      )}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Changing Target</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Test only: the target mounts late, renders again, is replaced, and is removed</div>
+              <pre><code>const ChangingTarget = () =&gt; {
+  const targetRef = useRef&lt;HTMLParagraphElement&gt;(null);
+  const [step, setStep] = useState(0);
+  const [matchCount, setMatchCount] = useState(0);
+  const targetKey = TARGET_KEYS[step];
+
+  return (
+    &lt;div&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; setStep(step + 1)}&gt;Next&lt;/button&gt;
+      &lt;output&gt;{matchCount}&lt;/output&gt;
+      &lt;Highlight
+        search=&quot;important&quot;
+        targetRef={targetRef}
+        onHighlightChange={setMatchCount}
+      /&gt;
+      {targetKey &amp;&amp; &lt;p key={targetKey} ref={targetRef}&gt;An important text&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Reused Element</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Test only: the parent reuses the same `&lt;Highlight&gt;` element, as React Compiler does,
+so `&lt;Highlight&gt;` doesn&#39;t render again when the target comes and goes</div>
+              <pre><code>const ReusedElement = () =&gt; {
+  const targetRef = useRef&lt;HTMLParagraphElement&gt;(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const highlight = useMemo(
+    () =&gt; &lt;Highlight search=&quot;important&quot; targetRef={targetRef} /&gt;,
+    []
+  );
+
+  return (
+    &lt;div&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; setIsOpen(!isOpen)}&gt;Toggle&lt;/button&gt;
+      {highlight}
+      {isOpen &amp;&amp; &lt;p ref={targetRef}&gt;An important text&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">In Strict Mode</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Test only: Strict Mode runs the effects of `&lt;Highlight&gt;` twice.
+It does so only for what mounts after the first render, hence the button</div>
+              <pre><code>const InStrictMode = () =&gt; {
+  const targetRef = useRef&lt;HTMLParagraphElement&gt;(null);
+  const [isOn, setIsOn] = useState(false);
+
+  return (
+    &lt;StrictMode&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; setIsOn(!isOn)}&gt;Toggle&lt;/button&gt;
+      {isOn &amp;&amp; &lt;Highlight search=&quot;important&quot; targetRef={targetRef} /&gt;}
+      &lt;p ref={targetRef}&gt;An important text&lt;/p&gt;
+    &lt;/StrictMode&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Large Content</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Large content performance test</div>
+              <pre><code>const LargeContent = () =&gt; {
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+  const [matchCount, setMatchCount] = useState(0);
+
+  const loremIpsum = `Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. `;
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;div style={{ marginBottom: 16, fontSize: 14, color: &quot;#666&quot; }}&gt;
+        Searching in {loremIpsum.repeat(20).length} characters - Found {matchCount}{&quot; &quot;}
+        matches
+      &lt;/div&gt;
+
+      &lt;Highlight
+        search={[&quot;dolor&quot;, &quot;amet&quot;, &quot;elit&quot;]}
+        targetRef={contentRef}
+        onHighlightChange={setMatchCount}
+        maxHighlights={500}
+      /&gt;
+
+      &lt;div
+        ref={contentRef}
+        style={{
+          maxHeight: 400,
+          overflow: &quot;auto&quot;,
+          padding: 16,
+          border: &quot;1px solid #ccc&quot;,
+          borderRadius: 4,
+        }}
+      &gt;
+        {loremIpsum.repeat(20)}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Multiple Instances</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Multiple independent Highlight instances working together
+Demonstrates automatic range merging - all instances use default highlightName=&quot;highlight&quot;</div>
+              <pre><code>const MultipleInstances = () =&gt; {
+  const contentRef1 = useRef&lt;HTMLDivElement&gt;(null);
+  const contentRef2 = useRef&lt;HTMLDivElement&gt;(null);
+  const contentRef3 = useRef&lt;HTMLDivElement&gt;(null);
+  const [matchCount1, setMatchCount1] = useState(0);
+  const [matchCount2, setMatchCount2] = useState(0);
+  const [matchCount3, setMatchCount3] = useState(0);
+
+  return (
+    &lt;div style={{ maxWidth: 800 }}&gt;
+      &lt;div style={{
+        marginBottom: 20,
+        padding: 16,
+        background: &quot;#e0f2fe&quot;,
+        borderRadius: 8,
+        borderLeft: &quot;4px solid #0284c7&quot;
+      }}&gt;
+        &lt;h3 style={{ marginTop: 0, marginBottom: 8, color: &quot;#0369a1&quot; }}&gt;
+          ✨ Multiple Instances Feature
+        &lt;/h3&gt;
+        &lt;p style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}&gt;
+          All three sections below use the default &lt;code style={{
+            background: &quot;#fff&quot;,
+            padding: &quot;2px 6px&quot;,
+            borderRadius: 3,
+            fontSize: 13
+          }}&gt;highlightName=&quot;highlight&quot;&lt;/code&gt;. Previously, only the last instance would work
+          (overwriting the others). Now they all work together seamlessly via automatic range merging!
+        &lt;/p&gt;
+        &lt;p style={{ margin: &quot;8px 0 0&quot;, fontSize: 13, fontWeight: 600 }}&gt;
+          Total highlights across all sections: {matchCount1 + matchCount2 + matchCount3}
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      {/* First instance - highlighting &quot;React&quot; */}
+      &lt;Highlight
+        search=&quot;React&quot;
+        targetRef={contentRef1}
+        onHighlightChange={setMatchCount1}
+      /&gt;
+      &lt;div
+        ref={contentRef1}
+        style={{
+          padding: 16,
+          border: &quot;2px solid #e5e7eb&quot;,
+          borderRadius: 6,
+          marginBottom: 16,
+          background: &quot;#fff&quot;
+        }}
+      &gt;
+        &lt;h4 style={{ marginTop: 0, marginBottom: 8, color: &quot;#374151&quot; }}&gt;
+          Section 1: React Overview &lt;span style={{
+            fontSize: 12,
+            fontWeight: &quot;normal&quot;,
+            color: &quot;#6b7280&quot;,
+            background: &quot;#fef3c7&quot;,
+            padding: &quot;2px 8px&quot;,
+            borderRadius: 3
+          }}&gt;
+            {matchCount1} matches
+          &lt;/span&gt;
+        &lt;/h4&gt;
+        &lt;p style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}&gt;
+          React is a JavaScript library for building user interfaces.
+          React makes it painless to create interactive UIs.
+          Design simple views for each state in your React application,
+          and React will efficiently update and render just the right components
+          when your data changes.
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      {/* Second instance - highlighting &quot;JavaScript&quot; */}
+      &lt;Highlight
+        search=&quot;JavaScript&quot;
+        targetRef={contentRef2}
+        onHighlightChange={setMatchCount2}
+      /&gt;
+      &lt;div
+        ref={contentRef2}
+        style={{
+          padding: 16,
+          border: &quot;2px solid #e5e7eb&quot;,
+          borderRadius: 6,
+          marginBottom: 16,
+          background: &quot;#fff&quot;
+        }}
+      &gt;
+        &lt;h4 style={{ marginTop: 0, marginBottom: 8, color: &quot;#374151&quot; }}&gt;
+          Section 2: JavaScript Language &lt;span style={{
+            fontSize: 12,
+            fontWeight: &quot;normal&quot;,
+            color: &quot;#6b7280&quot;,
+            background: &quot;#fef3c7&quot;,
+            padding: &quot;2px 8px&quot;,
+            borderRadius: 3
+          }}&gt;
+            {matchCount2} matches
+          &lt;/span&gt;
+        &lt;/h4&gt;
+        &lt;p style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}&gt;
+          JavaScript is a versatile programming language that powers the modern web.
+          JavaScript can update and change both HTML and CSS.
+          JavaScript is the world&#39;s most popular programming language.
+          JavaScript is the programming language of the Web.
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      {/* Third instance - highlighting &quot;API&quot; */}
+      &lt;Highlight
+        search=&quot;API&quot;
+        targetRef={contentRef3}
+        onHighlightChange={setMatchCount3}
+      /&gt;
+      &lt;div
+        ref={contentRef3}
+        style={{
+          padding: 16,
+          border: &quot;2px solid #e5e7eb&quot;,
+          borderRadius: 6,
+          background: &quot;#fff&quot;
+        }}
+      &gt;
+        &lt;h4 style={{ marginTop: 0, marginBottom: 8, color: &quot;#374151&quot; }}&gt;
+          Section 3: CSS Custom Highlight API &lt;span style={{
+            fontSize: 12,
+            fontWeight: &quot;normal&quot;,
+            color: &quot;#6b7280&quot;,
+            background: &quot;#fef3c7&quot;,
+            padding: &quot;2px 8px&quot;,
+            borderRadius: 3
+          }}&gt;
+            {matchCount3} matches
+          &lt;/span&gt;
+        &lt;/h4&gt;
+        &lt;p style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}&gt;
+          The CSS Custom Highlight API provides a mechanism for styling arbitrary text ranges.
+          This API allows you to programmatically create highlights without modifying the DOM.
+          The Highlight API is a modern browser feature for efficient text highlighting.
+        &lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="highlightwrapper"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="HighlightWrapper">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> HighlightWrapper</h2>
+      <div class="badges">
+        <label for="c-3-highlightwrapper-props" class="badge ok as-toggle">11 prop types</label>
+        
+        <label for="c-3-highlightwrapper-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/HighlightWrapper.stories.tsx">highlightwrapper · ./stories/HighlightWrapper.stories.tsx</div>
+    
+    <div class="hint">Wrapper that injects a ref into a single child for highlighting.
+The child&#39;s own ref, if any, keeps working.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-3-highlightwrapper-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-3-highlightwrapper-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">11 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::HighlightWrapper</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>caseSensitive?: boolean
+
+children: ReactNode
+
+/**
+ * Debounce in ms before running compute/register cycle.
+ * 0 = immediate (after microtask coalescing).
+ */
+debounce?: number
+
+highlightName?: string
+
+/**
+ * Extra tag names merged with IGNORED_TAG_NAMES; descendant text skipped
+ */
+ignoredTags?: string[]
+
+maxHighlights?: number
+
+/**
+ * Error callback
+ */
+onError?: HighlightErrorHandler
+
+onHighlightChange?: HighlightChangeHandler
+
+/**
+ * Fired after idle registration applies ranges to CSS.highlights
+ */
+onPaint?: (info: { matchCount: number; }) =&gt; void
+
+search: string | string[]
+
+wholeWord?: boolean</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { HighlightWrapper } from 'react-css-highlight';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Basic</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Simple example showing the HighlightWrapper in action.
+No need to manage refs - just wrap your content and specify what to search for.</div>
+              <pre><code>const Basic = () =&gt; {
+    return (
+        &lt;div style={{ maxWidth: 600 }}&gt;
+            &lt;HighlightWrapper search=&quot;important&quot;&gt;
+                &lt;div style={{ padding: 16, border: &quot;1px solid #ddd&quot;, borderRadius: 4 }}&gt;
+                    {AboutHighlightWrapperContent}
+                &lt;/div&gt;
+            &lt;/HighlightWrapper&gt;
+        &lt;/div&gt;
+    );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Multiple Wrappers</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Multiple HighlightWrapper instances working together
+Showcases that wrappers also benefit from automatic range merging</div>
+              <pre><code>const MultipleWrappers = () =&gt; {
+    const [matchCount1, setMatchCount1] = useState(0);
+    const [matchCount2, setMatchCount2] = useState(0);
+    const [matchCount3, setMatchCount3] = useState(0);
+
+    return (
+        &lt;div style={{ maxWidth: 800 }}&gt;
+            &lt;div style={{
+                marginBottom: 20,
+                padding: 16,
+                background: &quot;#e0f2fe&quot;,
+                borderRadius: 8,
+                borderLeft: &quot;4px solid #0284c7&quot;
+            }}&gt;
+                &lt;h3 style={{ marginTop: 0, marginBottom: 8, color: &quot;#0369a1&quot; }}&gt;
+                    ✨ Multiple HighlightWrapper Instances
+                &lt;/h3&gt;
+                &lt;p style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}&gt;
+                    All wrappers use the default &lt;code style={{
+                        background: &quot;#fff&quot;,
+                        padding: &quot;2px 6px&quot;,
+                        borderRadius: 3,
+                        fontSize: 13
+                    }}&gt;highlightName=&quot;highlight&quot;&lt;/code&gt; and work perfectly together!
+                &lt;/p&gt;
+                &lt;p style={{ margin: &quot;8px 0 0&quot;, fontSize: 13, fontWeight: 600 }}&gt;
+                    Total highlights: {matchCount1 + matchCount2 + matchCount3}
+                &lt;/p&gt;
+            &lt;/div&gt;
+
+            &lt;HighlightWrapper search=&quot;React&quot; onHighlightChange={setMatchCount1}&gt;
+                &lt;div style={{
+                    padding: 16,
+                    border: &quot;2px solid #e5e7eb&quot;,
+                    borderRadius: 6,
+                    marginBottom: 16,
+                    background: &quot;#fff&quot;
+                }}&gt;
+                    &lt;h4 style={{ marginTop: 0, marginBottom: 8, color: &quot;#374151&quot; }}&gt;
+                        Wrapper 1: React &lt;span style={{
+                            fontSize: 12,
+                            fontWeight: &quot;normal&quot;,
+                            color: &quot;#6b7280&quot;,
+                            background: &quot;#fef3c7&quot;,
+                            padding: &quot;2px 8px&quot;,
+                            borderRadius: 3
+                        }}&gt;
+                            {matchCount1} matches
+                        &lt;/span&gt;
+                    &lt;/h4&gt;
+                    &lt;p style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}&gt;
+                        React is a JavaScript library for building user interfaces.
+                        React makes it easy to create interactive UIs.
+                        React efficiently updates and renders components.
+                    &lt;/p&gt;
+                &lt;/div&gt;
+            &lt;/HighlightWrapper&gt;
+
+            &lt;HighlightWrapper search=&quot;library&quot; onHighlightChange={setMatchCount2}&gt;
+                &lt;div style={{
+                    padding: 16,
+                    border: &quot;2px solid #e5e7eb&quot;,
+                    borderRadius: 6,
+                    marginBottom: 16,
+                    background: &quot;#fff&quot;
+                }}&gt;
+                    &lt;h4 style={{ marginTop: 0, marginBottom: 8, color: &quot;#374151&quot; }}&gt;
+                        Wrapper 2: Libraries &lt;span style={{
+                            fontSize: 12,
+                            fontWeight: &quot;normal&quot;,
+                            color: &quot;#6b7280&quot;,
+                            background: &quot;#fef3c7&quot;,
+                            padding: &quot;2px 8px&quot;,
+                            borderRadius: 3
+                        }}&gt;
+                            {matchCount2} matches
+                        &lt;/span&gt;
+                    &lt;/h4&gt;
+                    &lt;p style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}&gt;
+                        A JavaScript library provides reusable functions and utilities.
+                        Every library aims to solve specific problems efficiently.
+                        The library ecosystem is vast and growing.
+                    &lt;/p&gt;
+                &lt;/div&gt;
+            &lt;/HighlightWrapper&gt;
+
+            &lt;HighlightWrapper search=&quot;component&quot; onHighlightChange={setMatchCount3}&gt;
+                &lt;div style={{
+                    padding: 16,
+                    border: &quot;2px solid #e5e7eb&quot;,
+                    borderRadius: 6,
+                    background: &quot;#fff&quot;
+                }}&gt;
+                    &lt;h4 style={{ marginTop: 0, marginBottom: 8, color: &quot;#374151&quot; }}&gt;
+                        Wrapper 3: Components &lt;span style={{
+                            fontSize: 12,
+                            fontWeight: &quot;normal&quot;,
+                            color: &quot;#6b7280&quot;,
+                            background: &quot;#fef3c7&quot;,
+                            padding: &quot;2px 8px&quot;,
+                            borderRadius: 3
+                        }}&gt;
+                            {matchCount3} matches
+                        &lt;/span&gt;
+                    &lt;/h4&gt;
+                    &lt;p style={{ fontSize: 14, lineHeight: 1.6, margin: 0 }}&gt;
+                        A component is a reusable piece of UI.
+                        Components can be composed to build complex interfaces.
+                        The component-based architecture promotes modularity.
+                    &lt;/p&gt;
+                &lt;/div&gt;
+            &lt;/HighlightWrapper&gt;
+        &lt;/div&gt;
+    );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="highlightwrapper-child-ref"
+  class="card 
+  no-error
+  no-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="HighlightWrapper">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> HighlightWrapper</h2>
+      <div class="badges">
+        <label for="c-4-highlightwrapper-child-ref-props" class="badge ok as-toggle">11 prop types</label>
+        
+        <label for="c-4-highlightwrapper-child-ref-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/HighlightWrapperRef.stories.tsx">highlightwrapper-child-ref · ./stories/HighlightWrapperRef.stories.tsx</div>
+    
+    <div class="hint">Wrapper that injects a ref into a single child for highlighting.
+The child&#39;s own ref, if any, keeps working.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  
+  <input id="c-4-highlightwrapper-child-ref-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-4-highlightwrapper-child-ref-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">11 prop types</span>
+            </div>
+            <pre><code>Component: src/index.ts::HighlightWrapper</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>caseSensitive?: boolean
+
+children: ReactNode
+
+/**
+ * Debounce in ms before running compute/register cycle.
+ * 0 = immediate (after microtask coalescing).
+ */
+debounce?: number
+
+highlightName?: string
+
+/**
+ * Extra tag names merged with IGNORED_TAG_NAMES; descendant text skipped
+ */
+ignoredTags?: string[]
+
+maxHighlights?: number
+
+/**
+ * Error callback
+ */
+onError?: HighlightErrorHandler
+
+onHighlightChange?: HighlightChangeHandler
+
+/**
+ * Fired after idle registration applies ranges to CSS.highlights
+ */
+onPaint?: (info: { matchCount: number; }) =&gt; void
+
+search: string | string[]
+
+wholeWord?: boolean</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { HighlightWrapper } from 'react-css-highlight';
+import { StrictMode } from 'react';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Keeps Child Ref</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Test only: in Strict Mode, a child with its own ref mounts, renders again, is replaced,
+and is removed. The refs must act as they do without the wrapper</div>
+              <pre><code>const KeepsChildRef = () =&gt; {
+  const objectRef = useRef&lt;HTMLParagraphElement&gt;(null);
+  const [step, setStep] = useState(0);
+  const [received, setReceived] = useState(&quot;&quot;);
+  const key = CHILD_KEYS[step];
+
+  return (
+    &lt;StrictMode&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; setStep(step + 1)}&gt;Next&lt;/button&gt;
+      &lt;button
+        type=&quot;button&quot;
+        onClick={() =&gt; setReceived(objectRef.current?.textContent ?? &quot;null&quot;)}
+      &gt;
+        Read ref
+      &lt;/button&gt;
+      &lt;output&gt;{received}&lt;/output&gt;
+      {key &amp;&amp; (
+        &lt;&gt;
+          &lt;HighlightWrapper search=&quot;important&quot;&gt;
+            &lt;p key={key} ref={objectRef}&gt;{key} important&lt;/p&gt;
+          &lt;/HighlightWrapper&gt;
+          &lt;HighlightWrapper search=&quot;important&quot;&gt;
+            &lt;p key={key} ref={callbackRef}&gt;{key} important&lt;/p&gt;
+          &lt;/HighlightWrapper&gt;
+          &lt;HighlightWrapper search=&quot;important&quot;&gt;
+            &lt;p key={key} ref={cleanupRef}&gt;{key} important&lt;/p&gt;
+          &lt;/HighlightWrapper&gt;
+          &lt;p key={`${key}-callback`} ref={plainCallbackRef}&gt;{key} important&lt;/p&gt;
+          &lt;p key={`${key}-cleanup`} ref={plainCleanupRef}&gt;{key} important&lt;/p&gt;
+        &lt;/&gt;
+      )}
+    &lt;/StrictMode&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="tests-server-rendering"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="ServerRendering">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> ServerRendering</h2>
+      <div class="badges">
+        <label for="c-5-tests-server-rendering-err" class="badge err as-toggle">API error</label>
+        <label for="c-5-tests-server-rendering-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-5-tests-server-rendering-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/ServerRendering.stories.tsx">tests-server-rendering · ./stories/ServerRendering.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-5-tests-server-rendering-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-5-tests-server-rendering-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5-tests-server-rendering-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/ServerRendering.stories.tsx: (47:0)
+&gt; 47 | const meta: Meta = {
+     | ^
+
+./stories/ServerRendering.stories.tsx:
+import { useRef } from &quot;react&quot;;
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+// @ts-expect-error: the project has no types for react-dom
+import { hydrateRoot } from &quot;react-dom/client&quot;;
+// @ts-expect-error: the project has no types for react-dom
+import { renderToString } from &quot;react-dom/server&quot;;
+import { expect, fn, waitFor } from &quot;storybook/test&quot;;
+import { useHighlight } from &quot;../src/search/useHighlight&quot;;
+
+// A page built like the README example: its content depends on `isSupported`.
+function Page({ onError }: { onError: (error: Error) =&gt; void }) {
+  const targetRef = useRef&lt;HTMLDivElement&gt;(null);
+  const { isSupported } = useHighlight({
+    search: &quot;server&quot;,
+    targetRef,
+    highlightName: &quot;server-rendering&quot;,
+    debounce: 0,
+    onError,
+  });
+  return isSupported ? &lt;div ref={targetRef}&gt;server text&lt;/div&gt; : &lt;p&gt;not supported&lt;/p&gt;;
+}
+
+/** Renders `Page` as a server does, where `CSS` is missing, then hydrates it. */
+async function serverThenBrowser(
+  container: HTMLElement,
+  browserSupports: boolean,
+  check: (onError: ReturnType&lt;typeof fn&gt;) =&gt; Promise&lt;void&gt;
+) {
+  const css = globalThis.CSS;
+  const onError = fn();
+  const onRecoverableError = fn();
+  let root: ReturnType&lt;typeof hydrateRoot&gt; | undefined;
+  try {
+    Object.assign(globalThis, { CSS: undefined });
+    container.innerHTML = renderToString(&lt;Page onError={onError} /&gt;);
+    await expect(container).toHaveTextContent(&quot;server text&quot;);
+    if (browserSupports) Object.assign(globalThis, { CSS: css });
+    root = hydrateRoot(container, &lt;Page onError={onError} /&gt;, { onRecoverableError });
+    await check(onError);
+    await expect(onRecoverableError).not.toHaveBeenCalled();
+  } finally {
+    root?.unmount();
+    Object.assign(globalThis, { CSS: css });
+  }
+}
+
+const meta: Meta = {
+  title: &quot;Tests/Server Rendering&quot;,
+  tags: [&quot;!dev&quot;, &quot;!autodocs&quot;],
+  render: () =&gt; &lt;div data-testid=&quot;page&quot; /&gt;,
+};
+export default meta;
+
+export const SupportedBrowser: StoryObj = {
+  play: async ({ canvas }) =&gt; {
+    const page = canvas.getByTestId(&quot;page&quot;);
+    await serverThenBrowser(page, true, async (onError) =&gt; {
+      await waitFor(() =&gt; expect(CSS.highlights.get(&quot;server-rendering&quot;)?.size).toBe(1));
+      await expect(page).toHaveTextContent(&quot;server text&quot;);
+      await expect(onError).not.toHaveBeenCalled();
+    });
+  },
+};
+
+export const UnsupportedBrowser: StoryObj = {
+  play: async ({ canvas }) =&gt; {
+    const page = canvas.getByTestId(&quot;page&quot;);
+    await serverThenBrowser(page, false, async (onError) =&gt; {
+      await waitFor(() =&gt; expect(page).toHaveTextContent(&quot;not supported&quot;));
+      await expect(onError).toHaveBeenCalledTimes(1);
+    });
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { ServerRendering } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Supported Browser</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SupportedBrowser = () =&gt; &lt;div data-testid=&quot;page&quot; /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Unsupported Browser</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const UnsupportedBrowser = () =&gt; &lt;div data-testid=&quot;page&quot; /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="usehighlight-hook"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="UseHighlightDemo as any">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> UseHighlightDemo as any</h2>
+      <div class="badges">
+        <label for="c-6-usehighlight-hook-err" class="badge err as-toggle">API error</label>
+        <label for="c-6-usehighlight-hook-info" class="badge info as-toggle">1 info</label>
+        <label for="c-6-usehighlight-hook-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/useHighlight.stories.tsx">usehighlight-hook · ./stories/useHighlight.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-6-usehighlight-hook-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-6-usehighlight-hook-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-usehighlight-hook-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>No component file found for the &quot;UseHighlightDemo as any&quot; component.
+stories/useHighlight.stories.tsx: (37:0)
+&gt; 37 | const meta: Meta&lt;typeof useHighlight&gt; = {
+     | ^
+
+./stories/useHighlight.stories.tsx:
+import { useCallback, useRef, useState } from &quot;react&quot;;
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+import { useHighlight } from &quot;../src&quot;;
+import { ReactEcosystemContent, SystemLogContent } from &quot;./content&quot;;
+import &quot;../src/Highlight.css&quot;;
+
+// Wrapper component for Storybook to render the hook
+function UseHighlightDemo(props: Parameters&lt;typeof useHighlight&gt;[0]) {
+  const { matchCount, isSupported, error } = useHighlight(props);
+
+  return (
+    &lt;div style={{ padding: &quot;20px&quot;, fontFamily: &quot;system-ui, sans-serif&quot; }}&gt;
+      &lt;div
+        style={{
+          marginBottom: &quot;20px&quot;,
+          padding: &quot;15px&quot;,
+          backgroundColor: &quot;#f3f4f6&quot;,
+          borderRadius: &quot;8px&quot;,
+          fontSize: &quot;14px&quot;,
+        }}
+      &gt;
+        &lt;h3 style={{ margin: &quot;0 0 10px 0&quot;, fontSize: &quot;16px&quot; }}&gt;Hook State:&lt;/h3&gt;
+        &lt;div&gt;
+          &lt;strong&gt;matchCount:&lt;/strong&gt; {matchCount}
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;strong&gt;isSupported:&lt;/strong&gt; {isSupported ? &quot;✅ Yes&quot; : &quot;❌ No&quot;}
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;strong&gt;error:&lt;/strong&gt; {error ? `❌ ${error.message}` : &quot;✅ None&quot;}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+const meta: Meta&lt;typeof useHighlight&gt; = {
+  title: &quot;useHighlight Hook&quot;,
+  component: UseHighlightDemo as any,
+  parameters: {
+    layout: &quot;centered&quot;,
+    docs: {
+      description: {
+        component:
+          &quot;The `useHighlight` hook provides the same functionality as the `Highlight` component, &quot; +
+          &quot;but gives you direct access to the highlight state (matchCount, isSupported, error). &quot; +
+          &quot;This is useful when you need to build custom UI that displays match counts, error messages, &quot; +
+          &quot;or conditionally renders based on browser support.&quot;,
+      },
+    },
+  },
+  tags: [&quot;autodocs&quot;],
+};
+
+export default meta;
+type Story = StoryObj&lt;typeof useHighlight&gt;;
+
+/**
+ * Interactive search with real-time match count display
+ */
+export const InteractiveSearch: Story = {
+  tags: [&quot;visual&quot;],
+  render: () =&gt; {
+    const [searchTerm, setSearchTerm] = useState(&quot;react&quot;);
+    const [caseSensitive, setCaseSensitive] = useState(false);
+    const [wholeWord, setWholeWord] = useState(false);
+    const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+    const { matchCount, isSupported, error, refresh } = useHighlight({
+      search: searchTerm,
+      targetRef: contentRef,
+      caseSensitive,
+      wholeWord,
+      debounce: 300,
+    });
+
+    const onRefresh = useCallback(() =&gt; {
+      refresh();
+    }, [refresh, searchTerm]);
+
+    return (
+      &lt;div style={{ maxWidth: 600 }}&gt;
+        &lt;div
+          style={{
+            marginBottom: &quot;20px&quot;,
+            padding: &quot;20px&quot;,
+            backgroundColor: &quot;#f9fafb&quot;,
+            borderRadius: &quot;8px&quot;,
+          }}
+        &gt;
+          &lt;input
+            type=&quot;text&quot;
+            value={searchTerm}
+            onChange={(e) =&gt; setSearchTerm(e.target.value)}
+            placeholder=&quot;Type to search...&quot;
+            style={{
+              padding: &quot;12px&quot;,
+              fontSize: &quot;16px&quot;,
+              width: &quot;100%&quot;,
+              border: &quot;2px solid #e5e7eb&quot;,
+              borderRadius: &quot;8px&quot;,
+              marginBottom: &quot;15px&quot;,
+            }}
+          /&gt;
+
+          &lt;div style={{ display: &quot;flex&quot;, gap: &quot;15px&quot;, marginBottom: &quot;15px&quot; }}&gt;
+            &lt;label style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+              &lt;input
+                type=&quot;checkbox&quot;
+                checked={caseSensitive}
+                onChange={(e) =&gt; setCaseSensitive(e.target.checked)}
+              /&gt;
+              Case sensitive
+            &lt;/label&gt;
+            &lt;label style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+              &lt;input
+                type=&quot;checkbox&quot;
+                checked={wholeWord}
+                onChange={(e) =&gt; setWholeWord(e.target.checked)}
+              /&gt;
+              Whole word
+            &lt;/label&gt;
+            &lt;button onClick={onRefresh} style={{ marginLeft: &quot;auto&quot;, padding: &quot;8px 16px&quot;, borderRadius: &quot;4px&quot;, backgroundColor: &quot;#007bff&quot;, color: &quot;#fff&quot;, border: &quot;none&quot;, cursor: &quot;pointer&quot; }}&gt;Refresh&lt;/button&gt;
+          &lt;/div&gt;
+
+          &lt;div
+            style={{
+              padding: &quot;12px&quot;,
+              backgroundColor: matchCount &gt; 0 ? &quot;#dcfce7&quot; : &quot;#f3f4f6&quot;,
+              borderRadius: &quot;8px&quot;,
+              fontSize: &quot;14px&quot;,
+              fontWeight: 500,
+            }}
+          &gt;
+            {error ? (
+              &lt;span style={{ color: &quot;#dc2626&quot; }}&gt;Error: {error.message}&lt;/span&gt;
+            ) : !isSupported ? (
+              &lt;span style={{ color: &quot;#dc2626&quot; }}&gt;
+                Browser not supported
+              &lt;/span&gt;
+            ) : searchTerm ? (
+              &lt;span style={{ color: matchCount &gt; 0 ? &quot;#059669&quot; : &quot;#6b7280&quot; }}&gt;
+                {matchCount} {matchCount === 1 ? &quot;result&quot; : &quot;results&quot;}
+              &lt;/span&gt;
+            ) : (
+              &lt;span style={{ color: &quot;#6b7280&quot; }}&gt;Start typing to search...&lt;/span&gt;
+            )}
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div ref={contentRef} style={{ lineHeight: 1.6 }} contentEditable&gt;
+          {ReactEcosystemContent}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    );
+  },
+};
+
+// Define search terms outside component to avoid recreation on every render
+const ERROR_TERMS = [&quot;error&quot;, &quot;bug&quot;, &quot;fail&quot;];
+const WARNING_TERMS = [&quot;warning&quot;, &quot;caution&quot;];
+const SUCCESS_TERMS = [&quot;success&quot;, &quot;fixed&quot;, &quot;resolved&quot;];
+
+/**
+ * Multi-term highlighting with different styles
+ */
+export const MultiTermHighlight: Story = {
+  tags: [&quot;visual&quot;],
+  render: () =&gt; {
+    const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+    const errorResult = useHighlight({
+      search: ERROR_TERMS,
+      targetRef: contentRef,
+      highlightName: &quot;highlight-error&quot;,
+    });
+
+    const warningResult = useHighlight({
+      search: WARNING_TERMS,
+      targetRef: contentRef,
+      highlightName: &quot;highlight-warning&quot;,
+    });
+
+    const successResult = useHighlight({
+      search: SUCCESS_TERMS,
+      targetRef: contentRef,
+      highlightName: &quot;highlight-success&quot;,
+    });
+
+    return (
+      &lt;div style={{ maxWidth: 600 }}&gt;
+        &lt;div
+          style={{
+            marginBottom: &quot;20px&quot;,
+            padding: &quot;15px&quot;,
+            backgroundColor: &quot;#f9fafb&quot;,
+            borderRadius: &quot;8px&quot;,
+            fontSize: &quot;14px&quot;,
+          }}
+        &gt;
+          &lt;h3 style={{ margin: &quot;0 0 10px 0&quot; }}&gt;Match Statistics:&lt;/h3&gt;
+          &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+              &lt;span
+                style={{
+                  width: &quot;16px&quot;,
+                  height: &quot;16px&quot;,
+                  backgroundColor: &quot;#ffccbc&quot;,
+                  borderRadius: &quot;4px&quot;,
+                }}
+              /&gt;
+              &lt;span&gt;
+                Errors: &lt;strong&gt;{errorResult.matchCount}&lt;/strong&gt;
+              &lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+              &lt;span
+                style={{
+                  width: &quot;16px&quot;,
+                  height: &quot;16px&quot;,
+                  backgroundColor: &quot;#fde68a&quot;,
+                  borderRadius: &quot;4px&quot;,
+                }}
+              /&gt;
+              &lt;span&gt;
+                Warnings: &lt;strong&gt;{warningResult.matchCount}&lt;/strong&gt;
+              &lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+              &lt;span
+                style={{
+                  width: &quot;16px&quot;,
+                  height: &quot;16px&quot;,
+                  backgroundColor: &quot;#dcfce7&quot;,
+                  borderRadius: &quot;4px&quot;,
+                }}
+              /&gt;
+              &lt;span&gt;
+                Success: &lt;strong&gt;{successResult.matchCount}&lt;/strong&gt;
+              &lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div
+          ref={contentRef}
+          style={{
+            lineHeight: 1.6,
+            padding: &quot;15px&quot;,
+            backgroundColor: &quot;#FFF&quot;,
+            border: &quot;1px solid #e5e7eb&quot;,
+            borderRadius: &quot;8px&quot;,
+          }}
+        &gt;
+          {SystemLogContent}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    );
+  },
+};
+
+
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { UseHighlightDemo as any } from 'react-css-highlight';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Interactive Search</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Interactive search with real-time match count display</div>
+              <pre><code>const InteractiveSearch = () =&gt; {
+  const [searchTerm, setSearchTerm] = useState(&quot;react&quot;);
+  const [caseSensitive, setCaseSensitive] = useState(false);
+  const [wholeWord, setWholeWord] = useState(false);
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+  const { matchCount, isSupported, error, refresh } = useHighlight({
+    search: searchTerm,
+    targetRef: contentRef,
+    caseSensitive,
+    wholeWord,
+    debounce: 300,
+  });
+
+  const onRefresh = useCallback(() =&gt; {
+    refresh();
+  }, [refresh, searchTerm]);
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;div
+        style={{
+          marginBottom: &quot;20px&quot;,
+          padding: &quot;20px&quot;,
+          backgroundColor: &quot;#f9fafb&quot;,
+          borderRadius: &quot;8px&quot;,
+        }}
+      &gt;
+        &lt;input
+          type=&quot;text&quot;
+          value={searchTerm}
+          onChange={(e) =&gt; setSearchTerm(e.target.value)}
+          placeholder=&quot;Type to search...&quot;
+          style={{
+            padding: &quot;12px&quot;,
+            fontSize: &quot;16px&quot;,
+            width: &quot;100%&quot;,
+            border: &quot;2px solid #e5e7eb&quot;,
+            borderRadius: &quot;8px&quot;,
+            marginBottom: &quot;15px&quot;,
+          }}
+        /&gt;
+
+        &lt;div style={{ display: &quot;flex&quot;, gap: &quot;15px&quot;, marginBottom: &quot;15px&quot; }}&gt;
+          &lt;label style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;input
+              type=&quot;checkbox&quot;
+              checked={caseSensitive}
+              onChange={(e) =&gt; setCaseSensitive(e.target.checked)}
+            /&gt;
+            Case sensitive
+          &lt;/label&gt;
+          &lt;label style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;input
+              type=&quot;checkbox&quot;
+              checked={wholeWord}
+              onChange={(e) =&gt; setWholeWord(e.target.checked)}
+            /&gt;
+            Whole word
+          &lt;/label&gt;
+          &lt;button onClick={onRefresh} style={{ marginLeft: &quot;auto&quot;, padding: &quot;8px 16px&quot;, borderRadius: &quot;4px&quot;, backgroundColor: &quot;#007bff&quot;, color: &quot;#fff&quot;, border: &quot;none&quot;, cursor: &quot;pointer&quot; }}&gt;Refresh&lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;div
+          style={{
+            padding: &quot;12px&quot;,
+            backgroundColor: matchCount &gt; 0 ? &quot;#dcfce7&quot; : &quot;#f3f4f6&quot;,
+            borderRadius: &quot;8px&quot;,
+            fontSize: &quot;14px&quot;,
+            fontWeight: 500,
+          }}
+        &gt;
+          {error ? (
+            &lt;span style={{ color: &quot;#dc2626&quot; }}&gt;Error: {error.message}&lt;/span&gt;
+          ) : !isSupported ? (
+            &lt;span style={{ color: &quot;#dc2626&quot; }}&gt;
+              Browser not supported
+            &lt;/span&gt;
+          ) : searchTerm ? (
+            &lt;span style={{ color: matchCount &gt; 0 ? &quot;#059669&quot; : &quot;#6b7280&quot; }}&gt;
+              {matchCount} {matchCount === 1 ? &quot;result&quot; : &quot;results&quot;}
+            &lt;/span&gt;
+          ) : (
+            &lt;span style={{ color: &quot;#6b7280&quot; }}&gt;Start typing to search...&lt;/span&gt;
+          )}
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div ref={contentRef} style={{ lineHeight: 1.6 }} contentEditable&gt;
+        {ReactEcosystemContent}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Multi Term Highlight</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Multi-term highlighting with different styles</div>
+              <pre><code>const MultiTermHighlight = () =&gt; {
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+  const errorResult = useHighlight({
+    search: ERROR_TERMS,
+    targetRef: contentRef,
+    highlightName: &quot;highlight-error&quot;,
+  });
+
+  const warningResult = useHighlight({
+    search: WARNING_TERMS,
+    targetRef: contentRef,
+    highlightName: &quot;highlight-warning&quot;,
+  });
+
+  const successResult = useHighlight({
+    search: SUCCESS_TERMS,
+    targetRef: contentRef,
+    highlightName: &quot;highlight-success&quot;,
+  });
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;div
+        style={{
+          marginBottom: &quot;20px&quot;,
+          padding: &quot;15px&quot;,
+          backgroundColor: &quot;#f9fafb&quot;,
+          borderRadius: &quot;8px&quot;,
+          fontSize: &quot;14px&quot;,
+        }}
+      &gt;
+        &lt;h3 style={{ margin: &quot;0 0 10px 0&quot; }}&gt;Match Statistics:&lt;/h3&gt;
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, gap: &quot;8px&quot; }}&gt;
+          &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;span
+              style={{
+                width: &quot;16px&quot;,
+                height: &quot;16px&quot;,
+                backgroundColor: &quot;#ffccbc&quot;,
+                borderRadius: &quot;4px&quot;,
+              }}
+            /&gt;
+            &lt;span&gt;
+              Errors: &lt;strong&gt;{errorResult.matchCount}&lt;/strong&gt;
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;span
+              style={{
+                width: &quot;16px&quot;,
+                height: &quot;16px&quot;,
+                backgroundColor: &quot;#fde68a&quot;,
+                borderRadius: &quot;4px&quot;,
+              }}
+            /&gt;
+            &lt;span&gt;
+              Warnings: &lt;strong&gt;{warningResult.matchCount}&lt;/strong&gt;
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;span
+              style={{
+                width: &quot;16px&quot;,
+                height: &quot;16px&quot;,
+                backgroundColor: &quot;#dcfce7&quot;,
+                borderRadius: &quot;4px&quot;,
+              }}
+            /&gt;
+            &lt;span&gt;
+              Success: &lt;strong&gt;{successResult.matchCount}&lt;/strong&gt;
+            &lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div
+        ref={contentRef}
+        style={{
+          lineHeight: 1.6,
+          padding: &quot;15px&quot;,
+          backgroundColor: &quot;#FFF&quot;,
+          border: &quot;1px solid #e5e7eb&quot;,
+          borderRadius: &quot;8px&quot;,
+        }}
+      &gt;
+        {SystemLogContent}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="tests-whole-word"
+  class="card 
+  has-error
+  has-info
+  has-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="WholeWord">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> WholeWord</h2>
+      <div class="badges">
+        <label for="c-7-tests-whole-word-err" class="badge err as-toggle">API error</label>
+        <label for="c-7-tests-whole-word-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-7-tests-whole-word-stories" class="badge err as-toggle">5/6 story errors</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/WholeWord.stories.tsx">tests-whole-word · ./stories/WholeWord.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-7-tests-whole-word-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-7-tests-whole-word-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7-tests-whole-word-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/WholeWord.stories.tsx: (5:0)
+&gt; 5 | const meta: Meta = {
+    | ^
+
+./stories/WholeWord.stories.tsx:
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+import { expect } from &quot;storybook/test&quot;;
+import { findTextMatches } from &quot;../src/vanilla&quot;;
+
+const meta: Meta = {
+  title: &quot;Tests/Whole Word&quot;,
+  tags: [&quot;!dev&quot;, &quot;!autodocs&quot;],
+  render: () =&gt; &lt;p /&gt;,
+};
+
+export default meta;
+type Story = StoryObj;
+
+// Written as escapes, because editors may silently compose the marks.
+const E_ACUTE = &quot;e\u0301&quot;;
+const SHALOM_NIQQUD = &quot;\u05E9\u05C1\u05B8\u05DC\u05D5\u05B9\u05DD&quot;;
+
+function findOffsets(text: string, term: string, wholeWord: boolean): number[] {
+  const element = document.createElement(&quot;p&quot;);
+  element.textContent = text;
+  return findTextMatches(element, [term], false, wholeWord).map(
+    ({ range }) =&gt; range.startOffset
+  );
+}
+
+/** Each row: text, term, the offsets where a whole-word match starts. */
+function testWholeWord(rows: [text: string, term: string, offsets: number[]][]): Story {
+  return {
+    play: async ({ step }) =&gt; {
+      for (const [text, term, offsets] of rows) {
+        await step(`&quot;${term}&quot; in &quot;${text}&quot;`, async () =&gt; {
+          await expect(findOffsets(text, term, true)).toEqual(offsets);
+        });
+      }
+    },
+  };
+}
+
+export const Ascii = testWholeWord([
+  [&quot;x hello y&quot;, &quot;hello&quot;, [2]],
+  [&quot;cat category scatter cat_1 cat2 (Cat)&quot;, &quot;cat&quot;, [0, 33]],
+]);
+
+export const NonAsciiLetters = testWholeWord([
+  [&quot;x café y&quot;, &quot;café&quot;, [2]],
+  [&quot;x שלום y&quot;, &quot;שלום&quot;, [2]],
+  [&quot;x мир y&quot;, &quot;мир&quot;, [2]],
+  [&quot;мир мира&quot;, &quot;мир&quot;, [0]],
+  [&quot;cafés café&quot;, &quot;café&quot;, [6]],
+  [&quot;caféteria&quot;, &quot;caf&quot;, []],
+  [&quot;𐐨𐐩 𐐨&quot;, &quot;𐐨&quot;, [5]], // letters outside the BMP
+]);
+
+export const CombiningMarks = testWholeWord([
+  [`x caf${E_ACUTE} y`, `caf${E_ACUTE}`, [2]],
+  [`x caf${E_ACUTE} y`, &quot;cafe&quot;, []],
+  [`x ${SHALOM_NIQQUD} y`, SHALOM_NIQQUD, [2]],
+  [`x ${SHALOM_NIQQUD} y`, &quot;\u05E9&quot;, []],
+]);
+
+export const PunctuationAndSpaceAtTheEdges = testWholeWord([
+  [&quot;use C++ or C++11, not objC++&quot;, &quot;C++&quot;, [4, 11]],
+  [&quot;the .net and asp.net, not .network&quot;, &quot;.net&quot;, [4, 16]],
+  [&quot;the cat sat&quot;, &quot;cat &quot;, [4]],
+  [&quot;a.*+?^${}()|[]\\/-b&quot;, &quot;.*+?^${}()|[]\\/-&quot;, [1]], // escaping is valid with the `u` flag
+]);
+
+export const NoSpacesBetweenWords = testWholeWord([
+  [&quot;我爱中国人&quot;, &quot;中国&quot;, []],
+  [&quot;我爱「中国」。&quot;, &quot;中国&quot;, [3]],
+]);
+
+export const WholeWordOff: Story = {
+  play: async () =&gt; {
+    await expect(findOffsets(&quot;cafés café&quot;, &quot;café&quot;, false)).toEqual([0, 6]);
+    await expect(findOffsets(&quot;我爱中国人&quot;, &quot;中国&quot;, false)).toEqual([2]);
+    // With the `u` flag, the Kelvin sign would match &quot;k&quot;.
+    await expect(findOffsets(&quot;\u212A k&quot;, &quot;k&quot;, false)).toEqual([2]);
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { WholeWord } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Ascii</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/WholeWord.stories.tsx: (39:21)
+&gt; 39 | export const Ascii = testWholeWord([
+     |                      ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Non Ascii Letters</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/WholeWord.stories.tsx: (44:31)
+&gt; 44 | export const NonAsciiLetters = testWholeWord([
+     |                                ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Combining Marks</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/WholeWord.stories.tsx: (54:30)
+&gt; 54 | export const CombiningMarks = testWholeWord([
+     |                               ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Punctuation And Space At The Edges</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/WholeWord.stories.tsx: (61:45)
+&gt; 61 | export const PunctuationAndSpaceAtTheEdges = testWholeWord([
+     |                                              ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">No Spaces Between Words</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/WholeWord.stories.tsx: (68:36)
+&gt; 68 | export const NoSpacesBetweenWords = testWholeWord([
+     |                                     ^</code></pre>
+            </div>
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Whole Word Off</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WholeWordOff = () =&gt; &lt;p /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+    </div>
+    <div class="error-groups" role="region" aria-label="API error groups">
+        <section class="group">
+          <input id="no-component-found-toggle" class="group-tg" type="checkbox" hidden />
+          <label for="no-component-found-toggle" class="group-header">
+            <span class="caret">▸</span>
+            <span class="group-title">No component found</span>
+            <span class="group-count">4</span>
+          </label>
+          <div class="group-cards">
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Compare">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Compare</h2>
+      <div class="badges">
+        <label for="c-error-0-compare-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-0-compare-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-0-compare-stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Compare.stories.tsx">compare · ./stories/Compare.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0-compare-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0-compare-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0-compare-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Compare.stories.tsx: (379:0)
+&gt; 379 | const meta = {
+      | ^
+
+./stories/Compare.stories.tsx:
+import { useEffect, useRef, useState } from &quot;react&quot;;
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+import {
+  type CompareController,
+  type CustomDiffResult,
+  createCompareHighlight,
+  type DiffFn,
+  type DiffRange,
+  positionalDiffFn,
+} from &quot;../src/index&quot;;
+import &quot;../src/Highlight.css&quot;;
+
+const box = {
+  root: { maxWidth: 520, fontFamily: &quot;system-ui, sans-serif&quot; } as const,
+  lead: { margin: &quot;0 0 12px&quot;, fontSize: 14, lineHeight: 1.5 } as const,
+  meta: { margin: &quot;0 0 8px&quot;, fontSize: 13 } as const,
+  grid: { display: &quot;grid&quot;, gridTemplateColumns: &quot;1fr 1fr&quot;, gap: 12 } as const,
+  panel: {
+    border: &quot;1px solid #cbd5e1&quot;,
+    borderRadius: 8,
+    minHeight: 56,
+    padding: 12,
+  } as const,
+  editable: { outlineOffset: 2 } as const,
+  hint: { marginTop: 12, fontSize: 12, opacity: 0.75 } as const,
+  /** Outline only so Storybook viewers see per-word wrappers; unrelated to highlighting. */
+  wordChunk: {
+    outline: &quot;1px dotted #cbd5e1&quot;,
+    outlineOffset: 2,
+    borderRadius: 2,
+  } as const,
+  toolbar: {
+    display: &quot;flex&quot;,
+    gap: 8,
+    margin: &quot;0 0 12px&quot;,
+    flexWrap: &quot;wrap&quot;,
+  } as const,
+  algoBtn: {
+    border: &quot;1px solid #cbd5e1&quot;,
+    borderRadius: 6,
+    padding: &quot;6px 12px&quot;,
+    fontSize: 13,
+    background: &quot;#fff&quot;,
+    cursor: &quot;pointer&quot;,
+  } as const,
+  algoBtnActive: {
+    background: &quot;#0f172a&quot;,
+    color: &quot;#fff&quot;,
+    borderColor: &quot;#0f172a&quot;,
+  } as const,
+  callout: {
+    margin: &quot;0 0 12px&quot;,
+    padding: 10,
+    fontSize: 12.5,
+    lineHeight: 1.5,
+    background: &quot;#f8fafc&quot;,
+    border: &quot;1px solid #e2e8f0&quot;,
+    borderRadius: 6,
+  } as const,
+};
+
+function setDiffText(ref: React.RefObject&lt;HTMLSpanElement | null&gt;, count: number) {
+  const el = ref.current;
+  if (el) el.textContent = String(count);
+}
+
+/** Two DOM roots: `highlight-diff-base` (left) vs `highlight-diff-compare` (right). */
+function TwoElementsDemo() {
+  const baseRef = useRef&lt;HTMLDivElement&gt;(null);
+  const compareRef = useRef&lt;HTMLDivElement&gt;(null);
+  const diffRef = useRef&lt;HTMLSpanElement&gt;(null);
+
+  useEffect(() =&gt; {
+    const base = baseRef.current;
+    const compare = compareRef.current;
+    if (!base || !compare) return;
+
+    const ctrl = createCompareHighlight(base, compare, {
+      onDiffChange: (c) =&gt; setDiffText(diffRef, c),
+      onError: (err) =&gt; console.warn(&quot;Compare story:&quot;, err.message),
+    });
+    return () =&gt; ctrl.destroy();
+  }, []);
+
+  return (
+    &lt;div style={box.root}&gt;
+      &lt;p style={box.lead}&gt;
+        Compares two elements’ flattened text character-by-character. Mismatches show as
+        &lt;code style={{ marginInline: 4 }}&gt;::highlight(highlight-diff-base)&lt;/code&gt;
+        on the left (reference) and
+        &lt;code style={{ marginInline: 4 }}&gt;::highlight(highlight-diff-compare)&lt;/code&gt;
+        on the right; no markup is injected.
+      &lt;/p&gt;
+      &lt;p style={box.meta}&gt;
+        Differing positions: &lt;span ref={diffRef} style={{ fontWeight: 700 }}&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div style={box.grid}&gt;
+        &lt;div ref={baseRef} style={box.panel}&gt;
+          Hello, world.
+        &lt;/div&gt;
+        &lt;div ref={compareRef} style={box.panel}&gt;
+          Hello, kitty.
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p style={box.hint}&gt;Positional diff; base left, modified right.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+/** Same strings as TwoElements, but each word lives in its own element (multiple text nodes). */
+function WordsInSeparateNodesDemo() {
+  const baseRef = useRef&lt;HTMLDivElement&gt;(null);
+  const compareRef = useRef&lt;HTMLDivElement&gt;(null);
+  const diffRef = useRef&lt;HTMLSpanElement&gt;(null);
+
+  useEffect(() =&gt; {
+    const base = baseRef.current;
+    const compare = compareRef.current;
+    if (!base || !compare) return;
+
+    const ctrl = createCompareHighlight(base, compare, {
+      onDiffChange: (c) =&gt; setDiffText(diffRef, c),
+      onError: (err) =&gt; console.warn(&quot;Compare story:&quot;, err.message),
+    });
+    return () =&gt; ctrl.destroy();
+  }, []);
+
+  return (
+    &lt;div style={box.root}&gt;
+      &lt;p style={box.lead}&gt;
+        Same compare as TwoElements (“Hello, world.” vs “Hello, kitty.”), but each word is wrapped
+        in its own inline node. Flattened text—and the positional diff—is unchanged; highlights
+        are still clipped to real text-node ranges (dotted outlines only illustrate where words sit
+        in the DOM).
+      &lt;/p&gt;
+      &lt;p style={box.meta}&gt;
+        Differing positions: &lt;span ref={diffRef} style={{ fontWeight: 700 }}&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div style={box.grid}&gt;
+        &lt;div ref={baseRef} style={box.panel}&gt;
+          &lt;span style={box.wordChunk}&gt;Hello,&lt;/span&gt; &lt;span style={box.wordChunk}&gt;world.&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div ref={compareRef} style={box.panel}&gt;
+          &lt;span style={box.wordChunk}&gt;Hallo,&lt;/span&gt; &lt;span style={box.wordChunk}&gt;kitty.&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p style={box.hint}&gt;Diff count matches TwoElements; paint splits across spans as needed.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+/** Fixed reference string vs one live subtree (highlights DOM only). */
+function StringVsElementDemo() {
+  const liveRef = useRef&lt;HTMLDivElement&gt;(null);
+  const diffRef = useRef&lt;HTMLSpanElement&gt;(null);
+
+  useEffect(() =&gt; {
+    const live = liveRef.current;
+    if (!live) return;
+
+    const ctrl = createCompareHighlight(&quot;Hello, world.&quot;, live, {
+      onDiffChange: (c) =&gt; setDiffText(diffRef, c),
+      onError: (err) =&gt; console.warn(&quot;Compare story:&quot;, err.message),
+    });
+    const onInput = () =&gt; ctrl.refresh();
+    live.addEventListener(&quot;input&quot;, onInput);
+    return () =&gt; {
+      live.removeEventListener(&quot;input&quot;, onInput);
+      ctrl.destroy();
+    };
+  }, []);
+
+  return (
+    &lt;div style={box.root}&gt;
+      &lt;p style={box.lead}&gt;
+        &quot;Reference&quot; is a plain string (expected text without its own DOM). Only the editable
+        element is painted—the string participates in counting diffs but has no ranges to highlight.
+      &lt;/p&gt;
+      &lt;p style={box.meta}&gt;
+        Reference: &lt;code&gt;Hello, world.&lt;/code&gt;
+      &lt;/p&gt;
+      &lt;p style={box.meta}&gt;
+        Differing positions: &lt;span ref={diffRef} style={{ fontWeight: 700 }}&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div
+        ref={liveRef}
+        contentEditable
+        suppressContentEditableWarning
+        style={{ ...box.panel, ...box.editable }}
+      &gt;
+        Hello, kitty.
+      &lt;/div&gt;
+      &lt;p style={box.hint}&gt;Edit box; refresh on input.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+/**
+ * Char-level LCS diff via DP table + backtrack — quadratic time/space, fine for short
+ * demo strings (&lt;~1k chars). Production code should pull in `fast-diff` /
+ * `diff-match-patch` (Myers, ~linear) instead. Kept inline here so the example has
+ * zero deps and you can read the full `DiffFn` contract end-to-end.
+ *
+ * Edit script: `equal` skipped, `delete` → baseRanges, `insert` → compareRanges.
+ * Adjacent same-kind ops are coalesced into single ranges as we walk forward.
+ */
+const lcsDiffFn: DiffFn = (baseText, compareText): CustomDiffResult =&gt; {
+  const n = baseText.length;
+  const m = compareText.length;
+
+  // dp[i][j] = LCS length of baseText[0..i) vs compareText[0..j)
+  const dp: Uint16Array[] = [];
+  for (let i = 0; i &lt;= n; i++) dp.push(new Uint16Array(m + 1));
+  for (let i = 1; i &lt;= n; i++) {
+    for (let j = 1; j &lt;= m; j++) {
+      dp[i][j] =
+        baseText.charCodeAt(i - 1) === compareText.charCodeAt(j - 1)
+          ? dp[i - 1][j - 1] + 1
+          : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+
+  type Op = &quot;eq&quot; | &quot;del&quot; | &quot;ins&quot;;
+  const ops: Op[] = [];
+  let i = n;
+  let j = m;
+  while (i &gt; 0 &amp;&amp; j &gt; 0) {
+    if (baseText.charCodeAt(i - 1) === compareText.charCodeAt(j - 1)) {
+      ops.push(&quot;eq&quot;);
+      i--;
+      j--;
+    } else if (dp[i - 1][j] &gt;= dp[i][j - 1]) {
+      ops.push(&quot;del&quot;);
+      i--;
+    } else {
+      ops.push(&quot;ins&quot;);
+      j--;
+    }
+  }
+  while (i-- &gt; 0) ops.push(&quot;del&quot;);
+  while (j-- &gt; 0) ops.push(&quot;ins&quot;);
+  ops.reverse();
+
+  const baseRanges: DiffRange[] = [];
+  const compareRanges: DiffRange[] = [];
+  let bi = 0;
+  let ci = 0;
+  let edits = 0;
+
+  for (const op of ops) {
+    if (op === &quot;eq&quot;) {
+      bi++;
+      ci++;
+      continue;
+    }
+    edits++;
+    if (op === &quot;del&quot;) {
+      const last = baseRanges[baseRanges.length - 1];
+      if (last &amp;&amp; last.end === bi) last.end++;
+      else baseRanges.push({ start: bi, end: bi + 1 });
+      bi++;
+    } else {
+      const last = compareRanges[compareRanges.length - 1];
+      if (last &amp;&amp; last.end === ci) last.end++;
+      else compareRanges.push({ start: ci, end: ci + 1 });
+      ci++;
+    }
+  }
+
+  return { baseRanges, compareRanges, diffCount: edits };
+};
+
+type Algo = &quot;positional&quot; | &quot;lcs&quot;;
+
+const ALGOS: { id: Algo; label: string; fn: DiffFn; unit: string }[] = [
+  { id: &quot;positional&quot;, label: &quot;Positional&quot;, fn: positionalDiffFn, unit: &quot;differing positions&quot; },
+  { id: &quot;lcs&quot;, label: &quot;LCS (edit-script)&quot;, fn: lcsDiffFn, unit: &quot;edit operations&quot; },
+];
+
+/**
+ * Toggle the `diff` option live via `ctrl.update({ diff })`. Same DOM, same
+ * controller — just swap the algorithm and the visual diff transforms. Try
+ * inserting a word in the middle of the compare side: positional paints
+ * everything downstream, LCS paints only the inserted region.
+ */
+function CustomDiffDemo() {
+  const baseRef = useRef&lt;HTMLDivElement&gt;(null);
+  const compareRef = useRef&lt;HTMLDivElement&gt;(null);
+  const diffRef = useRef&lt;HTMLSpanElement&gt;(null);
+  const ctrlRef = useRef&lt;CompareController | null&gt;(null);
+  const [algo, setAlgo] = useState&lt;Algo&gt;(&quot;positional&quot;);
+
+  useEffect(() =&gt; {
+    const base = baseRef.current;
+    const compare = compareRef.current;
+    if (!base || !compare) return;
+
+    const ctrl = createCompareHighlight(base, compare, {
+      onDiffChange: (c) =&gt; setDiffText(diffRef, c),
+      onError: (err) =&gt; console.warn(&quot;Compare story:&quot;, err.message),
+    });
+    ctrlRef.current = ctrl;
+
+    const onInput = () =&gt; ctrl.refresh();
+    compare.addEventListener(&quot;input&quot;, onInput);
+
+    return () =&gt; {
+      compare.removeEventListener(&quot;input&quot;, onInput);
+      ctrl.destroy();
+      ctrlRef.current = null;
+    };
+  }, []);
+
+  useEffect(() =&gt; {
+    const found = ALGOS.find((a) =&gt; a.id === algo);
+    if (found) ctrlRef.current?.update({ diff: found.fn });
+  }, [algo]);
+
+  const active = ALGOS.find((a) =&gt; a.id === algo) ?? ALGOS[0];
+
+  return (
+    &lt;div style={box.root}&gt;
+      &lt;p style={box.lead}&gt;
+        Live algorithm swap via &lt;code&gt;ctrl.update(&amp;#123; diff &amp;#125;)&lt;/code&gt;. The default
+        positional diff compares index-by-index — any insertion shifts every downstream
+        position into the diff. An LCS-based edit-script aligns equal substrings and
+        paints only the actual insertions / deletions.
+      &lt;/p&gt;
+      &lt;div style={box.callout}&gt;
+        &lt;strong&gt;Try it:&lt;/strong&gt; click into the right panel and insert a word near the
+        start (e.g. type &lt;code&gt;&quot;dear &quot;&lt;/code&gt; after the comma). Toggle algorithms — the
+        same edit looks dramatically different.
+      &lt;/div&gt;
+      &lt;div style={box.toolbar} role=&quot;radiogroup&quot; aria-label=&quot;Diff algorithm&quot;&gt;
+        {ALGOS.map((a) =&gt; (
+          &lt;button
+            key={a.id}
+            type=&quot;button&quot;
+            role=&quot;radio&quot;
+            aria-checked={algo === a.id}
+            onClick={() =&gt; setAlgo(a.id)}
+            style={{
+              ...box.algoBtn,
+              ...(algo === a.id ? box.algoBtnActive : {}),
+            }}
+          &gt;
+            {a.label}
+          &lt;/button&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;p style={box.meta}&gt;
+        Algorithm: &lt;code&gt;{active.label}&lt;/code&gt; &amp;middot;{&quot; &quot;}
+        &lt;span ref={diffRef} style={{ fontWeight: 700 }}&gt;
+          0
+        &lt;/span&gt;{&quot; &quot;}
+        {active.unit}
+      &lt;/p&gt;
+      &lt;div style={box.grid}&gt;
+        &lt;div ref={baseRef} style={box.panel}&gt;
+          Hello, world!
+        &lt;/div&gt;
+        &lt;div
+          ref={compareRef}
+          contentEditable
+          suppressContentEditableWarning
+          style={{ ...box.panel, ...box.editable }}
+        &gt;
+          Hello, dear world!
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p style={box.hint}&gt;
+        Left = base (reference). Right = compare (editable). Switching the algorithm
+        triggers a recompute via &lt;code&gt;COMPARE_RECOMPUTE_KEYS&lt;/code&gt;.
+      &lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+const meta = {
+  title: &quot;Compare&quot;,
+  parameters: {
+    layout: &quot;centered&quot;,
+    docs: {
+      description: {
+        component:
+          &quot;Character-level positional compare via `createCompareHighlight` (DOM and/or string), &quot; +
+          &quot;plus pluggable `diff` option for LCS / Myers / custom edit-script algorithms. &quot; +
+          &quot;See README: String comparison (positional diff) and Custom diff algorithms.&quot;,
+      },
+    },
+  },
+} satisfies Meta;
+
+export default meta;
+
+type Story = StoryObj&lt;typeof meta&gt;;
+
+export const TwoElements: Story = {
+  tags: [&quot;visual&quot;],
+  render: () =&gt; &lt;TwoElementsDemo /&gt;,
+};
+
+export const WordsInSeparateNodes: Story = {
+  tags: [&quot;visual&quot;],
+  render: () =&gt; &lt;WordsInSeparateNodesDemo /&gt;,
+};
+
+export const StringVsElement: Story = {
+  tags: [&quot;visual&quot;],
+  render: () =&gt; &lt;StringVsElementDemo /&gt;,
+};
+
+export const CustomDiffAlgorithm: Story = {
+  tags: [&quot;visual&quot;],
+  name: &quot;Custom diff (Positional vs LCS)&quot;,
+  render: () =&gt; &lt;CustomDiffDemo /&gt;,
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Compare } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Two Elements</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TwoElements = () =&gt; &lt;TwoElementsDemo /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Words In Separate Nodes</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WordsInSeparateNodes = () =&gt; &lt;WordsInSeparateNodesDemo /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">String Vs Element</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const StringVsElement = () =&gt; &lt;StringVsElementDemo /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Custom diff (Positional vs LCS)</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CustomDiffAlgorithm = () =&gt; &lt;CustomDiffDemo /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Cross-elementsearch">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Cross-elementsearch</h2>
+      <div class="badges">
+        <label for="c-error-1-tests-cross-element-search-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-1-tests-cross-element-search-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-1-tests-cross-element-search-stories" class="badge ok as-toggle">5 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/CrossElementSearch.stories.tsx">tests-cross-element-search · ./stories/CrossElementSearch.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-1-tests-cross-element-search-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-1-tests-cross-element-search-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-1-tests-cross-element-search-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/CrossElementSearch.stories.tsx: (6:0)
+&gt; 6 | const meta: Meta = {
+    | ^
+
+./stories/CrossElementSearch.stories.tsx:
+import { useRef } from &quot;react&quot;;
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+import { expect, waitFor } from &quot;storybook/test&quot;;
+import Highlight, { findTextMatches } from &quot;../src&quot;;
+
+const meta: Meta = {
+  title: &quot;Tests/Cross-element search&quot;,
+  tags: [&quot;!dev&quot;, &quot;!autodocs&quot;],
+};
+
+export default meta;
+type Story = StoryObj;
+
+type FindOptions = {
+  caseSensitive?: boolean;
+  wholeWord?: boolean;
+  max?: number;
+  ignoredTags?: string[];
+};
+
+/** Texts of the matches that `search` finds in `html` */
+function find(
+  root: HTMLElement,
+  html: string,
+  search: string | string[],
+  { caseSensitive, wholeWord, max, ignoredTags }: FindOptions = {}
+) {
+  root.innerHTML = html;
+  const terms = [search].flat();
+  const matches = findTextMatches(root, terms, caseSensitive, wholeWord, max, ignoredTags);
+
+  matches.forEach(({ text, range, index }, i) =&gt; {
+    expect(range.toString()).toBe(text);
+    expect(index).toBe(i);
+  });
+
+  return matches.map(({ text }) =&gt; text);
+}
+
+/** React renders `Hello {name}` as two text nodes */
+export const PaintsAcrossTextNodes: Story = {
+  render: () =&gt; {
+    const targetRef = useRef&lt;HTMLDivElement&gt;(null);
+    const name = &quot;Bob&quot;;
+
+    return (
+      &lt;div&gt;
+        &lt;Highlight search={[&quot;Hello Bob&quot;, &quot;split&quot;]} targetRef={targetRef} /&gt;
+        &lt;div ref={targetRef}&gt;
+          &lt;p&gt;Hello {name}&lt;/p&gt;
+          &lt;p&gt;sp&lt;b&gt;l&lt;i&gt;i&lt;/i&gt;&lt;/b&gt;t&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    );
+  },
+  play: async () =&gt; {
+    await waitFor(() =&gt;
+      expect([...(CSS.highlights.get(&quot;highlight&quot;) ?? [])].map(String)).toEqual([
+        &quot;Hello Bob&quot;,
+        &quot;split&quot;,
+      ])
+    );
+  },
+};
+
+export const JoinsInlineElements: Story = {
+  render: () =&gt; &lt;div /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const root = canvasElement.appendChild(document.createElement(&quot;div&quot;));
+
+    await expect(find(root, &quot;&lt;p&gt;Hel&lt;b&gt;lo&lt;/b&gt;&lt;/p&gt;&quot;, &quot;Hello&quot;)).toEqual([&quot;Hello&quot;]);
+    await expect(find(root, &quot;&lt;b&gt;Hello&lt;/b&gt; &lt;b&gt;World&lt;/b&gt;&quot;, &quot;Hello World&quot;)).toEqual([
+      &quot;Hello World&quot;,
+    ]);
+    await expect(find(root, &quot;Hel&lt;!-- --&gt;lo&quot;, &quot;Hello&quot;)).toEqual([&quot;Hello&quot;]);
+    await expect(
+      find(root, &#39;Hel&lt;span style=&quot;display:contents&quot;&gt;lo&lt;/span&gt;&#39;, &quot;Hello&quot;)
+    ).toEqual([&quot;Hello&quot;]);
+  },
+};
+
+export const KeepsBlocksApart: Story = {
+  render: () =&gt; &lt;div /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const root = canvasElement.appendChild(document.createElement(&quot;div&quot;));
+
+    for (const html of [
+      &quot;&lt;p&gt;Hel&lt;/p&gt;&lt;p&gt;lo&lt;/p&gt;&quot;,
+      &quot;Hel&lt;div&gt;lo&lt;/div&gt;&quot;,
+      &quot;&lt;div&gt;Hel&lt;/div&gt;lo&quot;,
+      &quot;&lt;span&gt;Hel&lt;div&gt;&lt;/div&gt;lo&lt;/span&gt;&quot;,
+      &quot;&lt;b&gt;&lt;div&gt;Hel&lt;/div&gt;&lt;/b&gt;lo&quot;,
+      &quot;Hel&lt;br&gt;lo&quot;,
+      &quot;&lt;table&gt;&lt;tr&gt;&lt;td&gt;Hel&lt;/td&gt;&lt;td&gt;lo&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&quot;,
+      &#39;Hel&lt;span style=&quot;display:block&quot;&gt;lo&lt;/span&gt;&#39;,
+      &#39;&lt;div style=&quot;display:flex&quot;&gt;&lt;span&gt;Hel&lt;/span&gt;&lt;span&gt;lo&lt;/span&gt;&lt;/div&gt;&#39;,
+      &quot;&lt;button&gt;Hel&lt;/button&gt;&lt;button&gt;lo&lt;/button&gt;&quot;,
+    ]) {
+      await expect(find(root, html, &quot;Hello&quot;), html).toEqual([]);
+      await expect(find(root, html, [&quot;Hel&quot;, &quot;lo&quot;]), html).toEqual([&quot;Hel&quot;, &quot;lo&quot;]);
+    }
+  },
+};
+
+export const SkipsIgnoredTags: Story = {
+  render: () =&gt; &lt;div /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const root = canvasElement.appendChild(document.createElement(&quot;div&quot;));
+    const ignoredTags = [&quot;code&quot;];
+
+    await expect(find(root, &quot;Hel&lt;script&gt;x&lt;/script&gt;lo&quot;, &quot;Hello&quot;)).toEqual([]);
+    await expect(
+      find(root, &quot;Hel&lt;code&gt;x&lt;/code&gt;lo&quot;, [&quot;Hello&quot;, &quot;Helxlo&quot;, &quot;x&quot;], { ignoredTags })
+    ).toEqual([]);
+    await expect(
+      find(root, &quot;&lt;code&gt;a&lt;b&gt;x&lt;/b&gt;&lt;/code&gt;&lt;b&gt;x&lt;/b&gt;&quot;, &quot;x&quot;, { ignoredTags })
+    ).toEqual([&quot;x&quot;]);
+    await expect(find(root, &quot;&lt;svg&gt;&lt;text&gt;x&lt;/text&gt;&lt;/svg&gt;&quot;, &quot;x&quot;)).toEqual([]);
+
+    root.innerHTML = &quot;&lt;code&gt;x&lt;/code&gt;&quot;;
+    const code = root.querySelector(&quot;code&quot;)!;
+    await expect(
+      findTextMatches(code, [&quot;x&quot;], false, false, 9, ignoredTags)
+    ).toEqual([]);
+  },
+};
+
+export const KeepsOptions: Story = {
+  render: () =&gt; &lt;div /&gt;,
+  play: async ({ canvasElement }) =&gt; {
+    const root = canvasElement.appendChild(document.createElement(&quot;div&quot;));
+    const html = &quot;&lt;p&gt;c&lt;b&gt;at&lt;/b&gt; C&lt;b&gt;at&lt;/b&gt; c&lt;b&gt;at&lt;/b&gt;s&lt;/p&gt;&lt;p&gt;cat&lt;/p&gt;&quot;;
+
+    await expect(find(root, html, &quot;cat&quot;)).toEqual([&quot;cat&quot;, &quot;Cat&quot;, &quot;cat&quot;, &quot;cat&quot;]);
+    await expect(find(root, html, &quot;cat&quot;, { caseSensitive: true })).toHaveLength(3);
+    await expect(find(root, html, &quot;cat&quot;, { wholeWord: true })).toEqual([
+      &quot;cat&quot;,
+      &quot;Cat&quot;,
+      &quot;cat&quot;,
+    ]);
+    await expect(find(root, html, [&quot;cats&quot;, &quot;cat&quot;], { max: 3 })).toEqual([
+      &quot;cats&quot;,
+      &quot;cat&quot;,
+      &quot;Cat&quot;,
+    ]);
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Highlight } from 'react-css-highlight';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Paints Across Text Nodes</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">React renders `Hello {name}` as two text nodes</div>
+              <pre><code>const PaintsAcrossTextNodes = () =&gt; {
+  const targetRef = useRef&lt;HTMLDivElement&gt;(null);
+  const name = &quot;Bob&quot;;
+
+  return (
+    &lt;div&gt;
+      &lt;Highlight search={[&quot;Hello Bob&quot;, &quot;split&quot;]} targetRef={targetRef} /&gt;
+      &lt;div ref={targetRef}&gt;
+        &lt;p&gt;Hello {name}&lt;/p&gt;
+        &lt;p&gt;sp&lt;b&gt;l&lt;i&gt;i&lt;/i&gt;&lt;/b&gt;t&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Joins Inline Elements</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const JoinsInlineElements = () =&gt; &lt;div /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Keeps Blocks Apart</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const KeepsBlocksApart = () =&gt; &lt;div /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Skips Ignored Tags</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SkipsIgnoredTags = () =&gt; &lt;div /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Keeps Options</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const KeepsOptions = () =&gt; &lt;div /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="ServerRendering">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> ServerRendering</h2>
+      <div class="badges">
+        <label for="c-error-2-tests-server-rendering-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-2-tests-server-rendering-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-2-tests-server-rendering-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/ServerRendering.stories.tsx">tests-server-rendering · ./stories/ServerRendering.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-2-tests-server-rendering-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-2-tests-server-rendering-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-2-tests-server-rendering-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/ServerRendering.stories.tsx: (47:0)
+&gt; 47 | const meta: Meta = {
+     | ^
+
+./stories/ServerRendering.stories.tsx:
+import { useRef } from &quot;react&quot;;
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+// @ts-expect-error: the project has no types for react-dom
+import { hydrateRoot } from &quot;react-dom/client&quot;;
+// @ts-expect-error: the project has no types for react-dom
+import { renderToString } from &quot;react-dom/server&quot;;
+import { expect, fn, waitFor } from &quot;storybook/test&quot;;
+import { useHighlight } from &quot;../src/search/useHighlight&quot;;
+
+// A page built like the README example: its content depends on `isSupported`.
+function Page({ onError }: { onError: (error: Error) =&gt; void }) {
+  const targetRef = useRef&lt;HTMLDivElement&gt;(null);
+  const { isSupported } = useHighlight({
+    search: &quot;server&quot;,
+    targetRef,
+    highlightName: &quot;server-rendering&quot;,
+    debounce: 0,
+    onError,
+  });
+  return isSupported ? &lt;div ref={targetRef}&gt;server text&lt;/div&gt; : &lt;p&gt;not supported&lt;/p&gt;;
+}
+
+/** Renders `Page` as a server does, where `CSS` is missing, then hydrates it. */
+async function serverThenBrowser(
+  container: HTMLElement,
+  browserSupports: boolean,
+  check: (onError: ReturnType&lt;typeof fn&gt;) =&gt; Promise&lt;void&gt;
+) {
+  const css = globalThis.CSS;
+  const onError = fn();
+  const onRecoverableError = fn();
+  let root: ReturnType&lt;typeof hydrateRoot&gt; | undefined;
+  try {
+    Object.assign(globalThis, { CSS: undefined });
+    container.innerHTML = renderToString(&lt;Page onError={onError} /&gt;);
+    await expect(container).toHaveTextContent(&quot;server text&quot;);
+    if (browserSupports) Object.assign(globalThis, { CSS: css });
+    root = hydrateRoot(container, &lt;Page onError={onError} /&gt;, { onRecoverableError });
+    await check(onError);
+    await expect(onRecoverableError).not.toHaveBeenCalled();
+  } finally {
+    root?.unmount();
+    Object.assign(globalThis, { CSS: css });
+  }
+}
+
+const meta: Meta = {
+  title: &quot;Tests/Server Rendering&quot;,
+  tags: [&quot;!dev&quot;, &quot;!autodocs&quot;],
+  render: () =&gt; &lt;div data-testid=&quot;page&quot; /&gt;,
+};
+export default meta;
+
+export const SupportedBrowser: StoryObj = {
+  play: async ({ canvas }) =&gt; {
+    const page = canvas.getByTestId(&quot;page&quot;);
+    await serverThenBrowser(page, true, async (onError) =&gt; {
+      await waitFor(() =&gt; expect(CSS.highlights.get(&quot;server-rendering&quot;)?.size).toBe(1));
+      await expect(page).toHaveTextContent(&quot;server text&quot;);
+      await expect(onError).not.toHaveBeenCalled();
+    });
+  },
+};
+
+export const UnsupportedBrowser: StoryObj = {
+  play: async ({ canvas }) =&gt; {
+    const page = canvas.getByTestId(&quot;page&quot;);
+    await serverThenBrowser(page, false, async (onError) =&gt; {
+      await waitFor(() =&gt; expect(page).toHaveTextContent(&quot;not supported&quot;));
+      await expect(onError).toHaveBeenCalledTimes(1);
+    });
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { ServerRendering } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Supported Browser</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SupportedBrowser = () =&gt; &lt;div data-testid=&quot;page&quot; /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Unsupported Browser</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const UnsupportedBrowser = () =&gt; &lt;div data-testid=&quot;page&quot; /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  has-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="WholeWord">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> WholeWord</h2>
+      <div class="badges">
+        <label for="c-error-3-tests-whole-word-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-3-tests-whole-word-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-3-tests-whole-word-stories" class="badge err as-toggle">5/6 story errors</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/WholeWord.stories.tsx">tests-whole-word · ./stories/WholeWord.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-3-tests-whole-word-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-3-tests-whole-word-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-3-tests-whole-word-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/WholeWord.stories.tsx: (5:0)
+&gt; 5 | const meta: Meta = {
+    | ^
+
+./stories/WholeWord.stories.tsx:
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+import { expect } from &quot;storybook/test&quot;;
+import { findTextMatches } from &quot;../src/vanilla&quot;;
+
+const meta: Meta = {
+  title: &quot;Tests/Whole Word&quot;,
+  tags: [&quot;!dev&quot;, &quot;!autodocs&quot;],
+  render: () =&gt; &lt;p /&gt;,
+};
+
+export default meta;
+type Story = StoryObj;
+
+// Written as escapes, because editors may silently compose the marks.
+const E_ACUTE = &quot;e\u0301&quot;;
+const SHALOM_NIQQUD = &quot;\u05E9\u05C1\u05B8\u05DC\u05D5\u05B9\u05DD&quot;;
+
+function findOffsets(text: string, term: string, wholeWord: boolean): number[] {
+  const element = document.createElement(&quot;p&quot;);
+  element.textContent = text;
+  return findTextMatches(element, [term], false, wholeWord).map(
+    ({ range }) =&gt; range.startOffset
+  );
+}
+
+/** Each row: text, term, the offsets where a whole-word match starts. */
+function testWholeWord(rows: [text: string, term: string, offsets: number[]][]): Story {
+  return {
+    play: async ({ step }) =&gt; {
+      for (const [text, term, offsets] of rows) {
+        await step(`&quot;${term}&quot; in &quot;${text}&quot;`, async () =&gt; {
+          await expect(findOffsets(text, term, true)).toEqual(offsets);
+        });
+      }
+    },
+  };
+}
+
+export const Ascii = testWholeWord([
+  [&quot;x hello y&quot;, &quot;hello&quot;, [2]],
+  [&quot;cat category scatter cat_1 cat2 (Cat)&quot;, &quot;cat&quot;, [0, 33]],
+]);
+
+export const NonAsciiLetters = testWholeWord([
+  [&quot;x café y&quot;, &quot;café&quot;, [2]],
+  [&quot;x שלום y&quot;, &quot;שלום&quot;, [2]],
+  [&quot;x мир y&quot;, &quot;мир&quot;, [2]],
+  [&quot;мир мира&quot;, &quot;мир&quot;, [0]],
+  [&quot;cafés café&quot;, &quot;café&quot;, [6]],
+  [&quot;caféteria&quot;, &quot;caf&quot;, []],
+  [&quot;𐐨𐐩 𐐨&quot;, &quot;𐐨&quot;, [5]], // letters outside the BMP
+]);
+
+export const CombiningMarks = testWholeWord([
+  [`x caf${E_ACUTE} y`, `caf${E_ACUTE}`, [2]],
+  [`x caf${E_ACUTE} y`, &quot;cafe&quot;, []],
+  [`x ${SHALOM_NIQQUD} y`, SHALOM_NIQQUD, [2]],
+  [`x ${SHALOM_NIQQUD} y`, &quot;\u05E9&quot;, []],
+]);
+
+export const PunctuationAndSpaceAtTheEdges = testWholeWord([
+  [&quot;use C++ or C++11, not objC++&quot;, &quot;C++&quot;, [4, 11]],
+  [&quot;the .net and asp.net, not .network&quot;, &quot;.net&quot;, [4, 16]],
+  [&quot;the cat sat&quot;, &quot;cat &quot;, [4]],
+  [&quot;a.*+?^${}()|[]\\/-b&quot;, &quot;.*+?^${}()|[]\\/-&quot;, [1]], // escaping is valid with the `u` flag
+]);
+
+export const NoSpacesBetweenWords = testWholeWord([
+  [&quot;我爱中国人&quot;, &quot;中国&quot;, []],
+  [&quot;我爱「中国」。&quot;, &quot;中国&quot;, [3]],
+]);
+
+export const WholeWordOff: Story = {
+  play: async () =&gt; {
+    await expect(findOffsets(&quot;cafés café&quot;, &quot;café&quot;, false)).toEqual([0, 6]);
+    await expect(findOffsets(&quot;我爱中国人&quot;, &quot;中国&quot;, false)).toEqual([2]);
+    // With the `u` flag, the Kelvin sign would match &quot;k&quot;.
+    await expect(findOffsets(&quot;\u212A k&quot;, &quot;k&quot;, false)).toEqual([2]);
+  },
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { WholeWord } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Ascii</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/WholeWord.stories.tsx: (39:21)
+&gt; 39 | export const Ascii = testWholeWord([
+     |                      ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Non Ascii Letters</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/WholeWord.stories.tsx: (44:31)
+&gt; 44 | export const NonAsciiLetters = testWholeWord([
+     |                                ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Combining Marks</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/WholeWord.stories.tsx: (54:30)
+&gt; 54 | export const CombiningMarks = testWholeWord([
+     |                               ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Punctuation And Space At The Edges</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/WholeWord.stories.tsx: (61:45)
+&gt; 61 | export const PunctuationAndSpaceAtTheEdges = testWholeWord([
+     |                                              ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">No Spaces Between Words</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/WholeWord.stories.tsx: (68:36)
+&gt; 68 | export const NoSpacesBetweenWords = testWholeWord([
+     |                                     ^</code></pre>
+            </div>
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Whole Word Off</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const WholeWordOff = () =&gt; &lt;p /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article></div>
+        </section>
+      
+        <section class="group">
+          <input id="no-component-import-found-toggle" class="group-tg" type="checkbox" hidden />
+          <label for="no-component-import-found-toggle" class="group-header">
+            <span class="caret">▸</span>
+            <span class="group-title">No component import found</span>
+            <span class="group-count">1</span>
+          </label>
+          <div class="group-cards">
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="UseHighlightDemo as any">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> UseHighlightDemo as any</h2>
+      <div class="badges">
+        <label for="c-error-0-usehighlight-hook-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-0-usehighlight-hook-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-0-usehighlight-hook-stories" class="badge ok as-toggle">2 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/useHighlight.stories.tsx">usehighlight-hook · ./stories/useHighlight.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0-usehighlight-hook-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0-usehighlight-hook-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0-usehighlight-hook-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>No component file found for the &quot;UseHighlightDemo as any&quot; component.
+stories/useHighlight.stories.tsx: (37:0)
+&gt; 37 | const meta: Meta&lt;typeof useHighlight&gt; = {
+     | ^
+
+./stories/useHighlight.stories.tsx:
+import { useCallback, useRef, useState } from &quot;react&quot;;
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+import { useHighlight } from &quot;../src&quot;;
+import { ReactEcosystemContent, SystemLogContent } from &quot;./content&quot;;
+import &quot;../src/Highlight.css&quot;;
+
+// Wrapper component for Storybook to render the hook
+function UseHighlightDemo(props: Parameters&lt;typeof useHighlight&gt;[0]) {
+  const { matchCount, isSupported, error } = useHighlight(props);
+
+  return (
+    &lt;div style={{ padding: &quot;20px&quot;, fontFamily: &quot;system-ui, sans-serif&quot; }}&gt;
+      &lt;div
+        style={{
+          marginBottom: &quot;20px&quot;,
+          padding: &quot;15px&quot;,
+          backgroundColor: &quot;#f3f4f6&quot;,
+          borderRadius: &quot;8px&quot;,
+          fontSize: &quot;14px&quot;,
+        }}
+      &gt;
+        &lt;h3 style={{ margin: &quot;0 0 10px 0&quot;, fontSize: &quot;16px&quot; }}&gt;Hook State:&lt;/h3&gt;
+        &lt;div&gt;
+          &lt;strong&gt;matchCount:&lt;/strong&gt; {matchCount}
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;strong&gt;isSupported:&lt;/strong&gt; {isSupported ? &quot;✅ Yes&quot; : &quot;❌ No&quot;}
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;strong&gt;error:&lt;/strong&gt; {error ? `❌ ${error.message}` : &quot;✅ None&quot;}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+const meta: Meta&lt;typeof useHighlight&gt; = {
+  title: &quot;useHighlight Hook&quot;,
+  component: UseHighlightDemo as any,
+  parameters: {
+    layout: &quot;centered&quot;,
+    docs: {
+      description: {
+        component:
+          &quot;The `useHighlight` hook provides the same functionality as the `Highlight` component, &quot; +
+          &quot;but gives you direct access to the highlight state (matchCount, isSupported, error). &quot; +
+          &quot;This is useful when you need to build custom UI that displays match counts, error messages, &quot; +
+          &quot;or conditionally renders based on browser support.&quot;,
+      },
+    },
+  },
+  tags: [&quot;autodocs&quot;],
+};
+
+export default meta;
+type Story = StoryObj&lt;typeof useHighlight&gt;;
+
+/**
+ * Interactive search with real-time match count display
+ */
+export const InteractiveSearch: Story = {
+  tags: [&quot;visual&quot;],
+  render: () =&gt; {
+    const [searchTerm, setSearchTerm] = useState(&quot;react&quot;);
+    const [caseSensitive, setCaseSensitive] = useState(false);
+    const [wholeWord, setWholeWord] = useState(false);
+    const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+    const { matchCount, isSupported, error, refresh } = useHighlight({
+      search: searchTerm,
+      targetRef: contentRef,
+      caseSensitive,
+      wholeWord,
+      debounce: 300,
+    });
+
+    const onRefresh = useCallback(() =&gt; {
+      refresh();
+    }, [refresh, searchTerm]);
+
+    return (
+      &lt;div style={{ maxWidth: 600 }}&gt;
+        &lt;div
+          style={{
+            marginBottom: &quot;20px&quot;,
+            padding: &quot;20px&quot;,
+            backgroundColor: &quot;#f9fafb&quot;,
+            borderRadius: &quot;8px&quot;,
+          }}
+        &gt;
+          &lt;input
+            type=&quot;text&quot;
+            value={searchTerm}
+            onChange={(e) =&gt; setSearchTerm(e.target.value)}
+            placeholder=&quot;Type to search...&quot;
+            style={{
+              padding: &quot;12px&quot;,
+              fontSize: &quot;16px&quot;,
+              width: &quot;100%&quot;,
+              border: &quot;2px solid #e5e7eb&quot;,
+              borderRadius: &quot;8px&quot;,
+              marginBottom: &quot;15px&quot;,
+            }}
+          /&gt;
+
+          &lt;div style={{ display: &quot;flex&quot;, gap: &quot;15px&quot;, marginBottom: &quot;15px&quot; }}&gt;
+            &lt;label style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+              &lt;input
+                type=&quot;checkbox&quot;
+                checked={caseSensitive}
+                onChange={(e) =&gt; setCaseSensitive(e.target.checked)}
+              /&gt;
+              Case sensitive
+            &lt;/label&gt;
+            &lt;label style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+              &lt;input
+                type=&quot;checkbox&quot;
+                checked={wholeWord}
+                onChange={(e) =&gt; setWholeWord(e.target.checked)}
+              /&gt;
+              Whole word
+            &lt;/label&gt;
+            &lt;button onClick={onRefresh} style={{ marginLeft: &quot;auto&quot;, padding: &quot;8px 16px&quot;, borderRadius: &quot;4px&quot;, backgroundColor: &quot;#007bff&quot;, color: &quot;#fff&quot;, border: &quot;none&quot;, cursor: &quot;pointer&quot; }}&gt;Refresh&lt;/button&gt;
+          &lt;/div&gt;
+
+          &lt;div
+            style={{
+              padding: &quot;12px&quot;,
+              backgroundColor: matchCount &gt; 0 ? &quot;#dcfce7&quot; : &quot;#f3f4f6&quot;,
+              borderRadius: &quot;8px&quot;,
+              fontSize: &quot;14px&quot;,
+              fontWeight: 500,
+            }}
+          &gt;
+            {error ? (
+              &lt;span style={{ color: &quot;#dc2626&quot; }}&gt;Error: {error.message}&lt;/span&gt;
+            ) : !isSupported ? (
+              &lt;span style={{ color: &quot;#dc2626&quot; }}&gt;
+                Browser not supported
+              &lt;/span&gt;
+            ) : searchTerm ? (
+              &lt;span style={{ color: matchCount &gt; 0 ? &quot;#059669&quot; : &quot;#6b7280&quot; }}&gt;
+                {matchCount} {matchCount === 1 ? &quot;result&quot; : &quot;results&quot;}
+              &lt;/span&gt;
+            ) : (
+              &lt;span style={{ color: &quot;#6b7280&quot; }}&gt;Start typing to search...&lt;/span&gt;
+            )}
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div ref={contentRef} style={{ lineHeight: 1.6 }} contentEditable&gt;
+          {ReactEcosystemContent}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    );
+  },
+};
+
+// Define search terms outside component to avoid recreation on every render
+const ERROR_TERMS = [&quot;error&quot;, &quot;bug&quot;, &quot;fail&quot;];
+const WARNING_TERMS = [&quot;warning&quot;, &quot;caution&quot;];
+const SUCCESS_TERMS = [&quot;success&quot;, &quot;fixed&quot;, &quot;resolved&quot;];
+
+/**
+ * Multi-term highlighting with different styles
+ */
+export const MultiTermHighlight: Story = {
+  tags: [&quot;visual&quot;],
+  render: () =&gt; {
+    const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+    const errorResult = useHighlight({
+      search: ERROR_TERMS,
+      targetRef: contentRef,
+      highlightName: &quot;highlight-error&quot;,
+    });
+
+    const warningResult = useHighlight({
+      search: WARNING_TERMS,
+      targetRef: contentRef,
+      highlightName: &quot;highlight-warning&quot;,
+    });
+
+    const successResult = useHighlight({
+      search: SUCCESS_TERMS,
+      targetRef: contentRef,
+      highlightName: &quot;highlight-success&quot;,
+    });
+
+    return (
+      &lt;div style={{ maxWidth: 600 }}&gt;
+        &lt;div
+          style={{
+            marginBottom: &quot;20px&quot;,
+            padding: &quot;15px&quot;,
+            backgroundColor: &quot;#f9fafb&quot;,
+            borderRadius: &quot;8px&quot;,
+            fontSize: &quot;14px&quot;,
+          }}
+        &gt;
+          &lt;h3 style={{ margin: &quot;0 0 10px 0&quot; }}&gt;Match Statistics:&lt;/h3&gt;
+          &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+              &lt;span
+                style={{
+                  width: &quot;16px&quot;,
+                  height: &quot;16px&quot;,
+                  backgroundColor: &quot;#ffccbc&quot;,
+                  borderRadius: &quot;4px&quot;,
+                }}
+              /&gt;
+              &lt;span&gt;
+                Errors: &lt;strong&gt;{errorResult.matchCount}&lt;/strong&gt;
+              &lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+              &lt;span
+                style={{
+                  width: &quot;16px&quot;,
+                  height: &quot;16px&quot;,
+                  backgroundColor: &quot;#fde68a&quot;,
+                  borderRadius: &quot;4px&quot;,
+                }}
+              /&gt;
+              &lt;span&gt;
+                Warnings: &lt;strong&gt;{warningResult.matchCount}&lt;/strong&gt;
+              &lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+              &lt;span
+                style={{
+                  width: &quot;16px&quot;,
+                  height: &quot;16px&quot;,
+                  backgroundColor: &quot;#dcfce7&quot;,
+                  borderRadius: &quot;4px&quot;,
+                }}
+              /&gt;
+              &lt;span&gt;
+                Success: &lt;strong&gt;{successResult.matchCount}&lt;/strong&gt;
+              &lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div
+          ref={contentRef}
+          style={{
+            lineHeight: 1.6,
+            padding: &quot;15px&quot;,
+            backgroundColor: &quot;#FFF&quot;,
+            border: &quot;1px solid #e5e7eb&quot;,
+            borderRadius: &quot;8px&quot;,
+          }}
+        &gt;
+          {SystemLogContent}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    );
+  },
+};
+
+
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { UseHighlightDemo as any } from 'react-css-highlight';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Interactive Search</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Interactive search with real-time match count display</div>
+              <pre><code>const InteractiveSearch = () =&gt; {
+  const [searchTerm, setSearchTerm] = useState(&quot;react&quot;);
+  const [caseSensitive, setCaseSensitive] = useState(false);
+  const [wholeWord, setWholeWord] = useState(false);
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+  const { matchCount, isSupported, error, refresh } = useHighlight({
+    search: searchTerm,
+    targetRef: contentRef,
+    caseSensitive,
+    wholeWord,
+    debounce: 300,
+  });
+
+  const onRefresh = useCallback(() =&gt; {
+    refresh();
+  }, [refresh, searchTerm]);
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;div
+        style={{
+          marginBottom: &quot;20px&quot;,
+          padding: &quot;20px&quot;,
+          backgroundColor: &quot;#f9fafb&quot;,
+          borderRadius: &quot;8px&quot;,
+        }}
+      &gt;
+        &lt;input
+          type=&quot;text&quot;
+          value={searchTerm}
+          onChange={(e) =&gt; setSearchTerm(e.target.value)}
+          placeholder=&quot;Type to search...&quot;
+          style={{
+            padding: &quot;12px&quot;,
+            fontSize: &quot;16px&quot;,
+            width: &quot;100%&quot;,
+            border: &quot;2px solid #e5e7eb&quot;,
+            borderRadius: &quot;8px&quot;,
+            marginBottom: &quot;15px&quot;,
+          }}
+        /&gt;
+
+        &lt;div style={{ display: &quot;flex&quot;, gap: &quot;15px&quot;, marginBottom: &quot;15px&quot; }}&gt;
+          &lt;label style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;input
+              type=&quot;checkbox&quot;
+              checked={caseSensitive}
+              onChange={(e) =&gt; setCaseSensitive(e.target.checked)}
+            /&gt;
+            Case sensitive
+          &lt;/label&gt;
+          &lt;label style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;input
+              type=&quot;checkbox&quot;
+              checked={wholeWord}
+              onChange={(e) =&gt; setWholeWord(e.target.checked)}
+            /&gt;
+            Whole word
+          &lt;/label&gt;
+          &lt;button onClick={onRefresh} style={{ marginLeft: &quot;auto&quot;, padding: &quot;8px 16px&quot;, borderRadius: &quot;4px&quot;, backgroundColor: &quot;#007bff&quot;, color: &quot;#fff&quot;, border: &quot;none&quot;, cursor: &quot;pointer&quot; }}&gt;Refresh&lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;div
+          style={{
+            padding: &quot;12px&quot;,
+            backgroundColor: matchCount &gt; 0 ? &quot;#dcfce7&quot; : &quot;#f3f4f6&quot;,
+            borderRadius: &quot;8px&quot;,
+            fontSize: &quot;14px&quot;,
+            fontWeight: 500,
+          }}
+        &gt;
+          {error ? (
+            &lt;span style={{ color: &quot;#dc2626&quot; }}&gt;Error: {error.message}&lt;/span&gt;
+          ) : !isSupported ? (
+            &lt;span style={{ color: &quot;#dc2626&quot; }}&gt;
+              Browser not supported
+            &lt;/span&gt;
+          ) : searchTerm ? (
+            &lt;span style={{ color: matchCount &gt; 0 ? &quot;#059669&quot; : &quot;#6b7280&quot; }}&gt;
+              {matchCount} {matchCount === 1 ? &quot;result&quot; : &quot;results&quot;}
+            &lt;/span&gt;
+          ) : (
+            &lt;span style={{ color: &quot;#6b7280&quot; }}&gt;Start typing to search...&lt;/span&gt;
+          )}
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div ref={contentRef} style={{ lineHeight: 1.6 }} contentEditable&gt;
+        {ReactEcosystemContent}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Multi Term Highlight</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">Multi-term highlighting with different styles</div>
+              <pre><code>const MultiTermHighlight = () =&gt; {
+  const contentRef = useRef&lt;HTMLDivElement&gt;(null);
+
+  const errorResult = useHighlight({
+    search: ERROR_TERMS,
+    targetRef: contentRef,
+    highlightName: &quot;highlight-error&quot;,
+  });
+
+  const warningResult = useHighlight({
+    search: WARNING_TERMS,
+    targetRef: contentRef,
+    highlightName: &quot;highlight-warning&quot;,
+  });
+
+  const successResult = useHighlight({
+    search: SUCCESS_TERMS,
+    targetRef: contentRef,
+    highlightName: &quot;highlight-success&quot;,
+  });
+
+  return (
+    &lt;div style={{ maxWidth: 600 }}&gt;
+      &lt;div
+        style={{
+          marginBottom: &quot;20px&quot;,
+          padding: &quot;15px&quot;,
+          backgroundColor: &quot;#f9fafb&quot;,
+          borderRadius: &quot;8px&quot;,
+          fontSize: &quot;14px&quot;,
+        }}
+      &gt;
+        &lt;h3 style={{ margin: &quot;0 0 10px 0&quot; }}&gt;Match Statistics:&lt;/h3&gt;
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, gap: &quot;8px&quot; }}&gt;
+          &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;span
+              style={{
+                width: &quot;16px&quot;,
+                height: &quot;16px&quot;,
+                backgroundColor: &quot;#ffccbc&quot;,
+                borderRadius: &quot;4px&quot;,
+              }}
+            /&gt;
+            &lt;span&gt;
+              Errors: &lt;strong&gt;{errorResult.matchCount}&lt;/strong&gt;
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;span
+              style={{
+                width: &quot;16px&quot;,
+                height: &quot;16px&quot;,
+                backgroundColor: &quot;#fde68a&quot;,
+                borderRadius: &quot;4px&quot;,
+              }}
+            /&gt;
+            &lt;span&gt;
+              Warnings: &lt;strong&gt;{warningResult.matchCount}&lt;/strong&gt;
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: &quot;8px&quot; }}&gt;
+            &lt;span
+              style={{
+                width: &quot;16px&quot;,
+                height: &quot;16px&quot;,
+                backgroundColor: &quot;#dcfce7&quot;,
+                borderRadius: &quot;4px&quot;,
+              }}
+            /&gt;
+            &lt;span&gt;
+              Success: &lt;strong&gt;{successResult.matchCount}&lt;/strong&gt;
+            &lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div
+        ref={contentRef}
+        style={{
+          lineHeight: 1.6,
+          padding: &quot;15px&quot;,
+          backgroundColor: &quot;#FFF&quot;,
+          border: &quot;1px solid #e5e7eb&quot;,
+          borderRadius: &quot;8px&quot;,
+        }}
+      &gt;
+        {SystemLogContent}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article></div>
+        </section>
+      </div>
+    
+    
+  </div>
+</main>
+</body>
+</html>  

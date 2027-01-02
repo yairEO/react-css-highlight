@@ -1,0 +1,22 @@
+{
+  "components": {
+    "highlightwrapper-child-ref": {
+      "id": "highlightwrapper-child-ref",
+      "name": "HighlightWrapper",
+      "path": "./stories/HighlightWrapperRef.stories.tsx",
+      "import": "import { HighlightWrapper } from 'react-css-highlight';\nimport { StrictMode } from 'react';",
+      "stories": {
+        "highlightwrapper-child-ref--keeps-child-ref": {
+          "id": "highlightwrapper-child-ref--keeps-child-ref",
+          "name": "Keeps Child Ref",
+          "snippet": "const KeepsChildRef = () => {\n  const objectRef = useRef<HTMLParagraphElement>(null);\n  const [step, setStep] = useState(0);\n  const [received, setReceived] = useState(\"\");\n  const key = CHILD_KEYS[step];\n\n  return (\n    <StrictMode>\n      <button type=\"button\" onClick={() => setStep(step + 1)}>Next</button>\n      <button\n        type=\"button\"\n        onClick={() => setReceived(objectRef.current?.textContent ?? \"null\")}\n      >\n        Read ref\n      </button>\n      <output>{received}</output>\n      {key && (\n        <>\n          <HighlightWrapper search=\"important\">\n            <p key={key} ref={objectRef}>{key} important</p>\n          </HighlightWrapper>\n          <HighlightWrapper search=\"important\">\n            <p key={key} ref={callbackRef}>{key} important</p>\n          </HighlightWrapper>\n          <HighlightWrapper search=\"important\">\n            <p key={key} ref={cleanupRef}>{key} important</p>\n          </HighlightWrapper>\n          <p key={`${key}-callback`} ref={plainCallbackRef}>{key} important</p>\n          <p key={`${key}-cleanup`} ref={plainCleanupRef}>{key} important</p>\n        </>\n      )}\n    </StrictMode>\n  );\n};",
+          "template": [
+            "const KeepsChildRef = () => {\n  const objectRef = useRef<HTMLParagraphElement>(null);\n  const [step, setStep] = useState(0);\n  const [received, setReceived] = useState(\"\");\n  const key = CHILD_KEYS[step];\n\n  return (\n    <StrictMode>\n      <button type=\"button\" onClick={() => setStep(step + 1)}>Next</button>\n      <button\n        type=\"button\"\n        onClick={() => setReceived(objectRef.current?.textContent ?? \"null\")}\n      >\n        Read ref\n      </button>\n      <output>{received}</output>\n      {key && (\n        <>\n          <HighlightWrapper search=\"important\">\n            <p key={key} ref={objectRef}>{key} important</p>\n          </HighlightWrapper>\n          <HighlightWrapper search=\"important\">\n            <p key={key} ref={callbackRef}>{key} important</p>\n          </HighlightWrapper>\n          <HighlightWrapper search=\"important\">\n            <p key={key} ref={cleanupRef}>{key} important</p>\n          </HighlightWrapper>\n          <p key={`${key}-callback`} ref={plainCallbackRef}>{key} important</p>\n          <p key={`${key}-cleanup`} ref={plainCleanupRef}>{key} important</p>\n        </>\n      )}\n    </StrictMode>\n  );\n};"
+          ],
+          "description": "Test only: in Strict Mode, a child with its own ref mounts, renders again, is replaced,\nand is removed. The refs must act as they do without the wrapper"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

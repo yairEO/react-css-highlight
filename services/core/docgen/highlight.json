@@ -1,0 +1,388 @@
+{
+  "components": {
+    "highlight": {
+      "id": "highlight",
+      "path": "./stories/Highlight.stories.tsx",
+      "name": "Highlight",
+      "description": "Highlights search terms inside `targetRef` via CSS Custom Highlight API.",
+      "jsDocTags": {
+        "see": [
+          "{@link useHighlight}"
+        ]
+      },
+      "reactComponentMeta": {
+        "displayName": "Highlight",
+        "exportName": "default",
+        "filePath": "src/index.ts",
+        "props": {
+          "targetRef": {
+            "name": "targetRef",
+            "required": true,
+            "type": {
+              "name": "RefObject<HTMLElement | null>"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "HighlightProps",
+              "fileName": "src/search/reactTypes.ts"
+            },
+            "declarations": [
+              {
+                "name": "HighlightProps",
+                "fileName": "src/search/reactTypes.ts"
+              }
+            ]
+          },
+          "search": {
+            "name": "search",
+            "required": true,
+            "type": {
+              "name": "string | string[]"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "HighlightOptions",
+              "fileName": "src/search/types.ts"
+            },
+            "declarations": [
+              {
+                "name": "HighlightOptions",
+                "fileName": "src/search/types.ts"
+              }
+            ]
+          },
+          "highlightName": {
+            "name": "highlightName",
+            "required": false,
+            "type": {
+              "name": "string"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "HighlightOptions",
+              "fileName": "src/search/types.ts"
+            },
+            "declarations": [
+              {
+                "name": "HighlightOptions",
+                "fileName": "src/search/types.ts"
+              }
+            ]
+          },
+          "caseSensitive": {
+            "name": "caseSensitive",
+            "required": false,
+            "type": {
+              "name": "boolean"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "HighlightOptions",
+              "fileName": "src/search/types.ts"
+            },
+            "declarations": [
+              {
+                "name": "HighlightOptions",
+                "fileName": "src/search/types.ts"
+              }
+            ]
+          },
+          "wholeWord": {
+            "name": "wholeWord",
+            "required": false,
+            "type": {
+              "name": "boolean"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "HighlightOptions",
+              "fileName": "src/search/types.ts"
+            },
+            "declarations": [
+              {
+                "name": "HighlightOptions",
+                "fileName": "src/search/types.ts"
+              }
+            ]
+          },
+          "maxHighlights": {
+            "name": "maxHighlights",
+            "required": false,
+            "type": {
+              "name": "number"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "HighlightOptions",
+              "fileName": "src/search/types.ts"
+            },
+            "declarations": [
+              {
+                "name": "HighlightOptions",
+                "fileName": "src/search/types.ts"
+              }
+            ]
+          },
+          "onHighlightChange": {
+            "name": "onHighlightChange",
+            "required": false,
+            "type": {
+              "name": "HighlightChangeHandler"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "HighlightOptions",
+              "fileName": "src/search/types.ts"
+            },
+            "declarations": [
+              {
+                "name": "HighlightOptions",
+                "fileName": "src/search/types.ts"
+              }
+            ]
+          },
+          "onPaint": {
+            "name": "onPaint",
+            "required": false,
+            "type": {
+              "name": "(info: { matchCount: number; }) => void"
+            },
+            "description": "Fired after idle registration applies ranges to CSS.highlights",
+            "defaultValue": null,
+            "parent": {
+              "name": "HighlightOptions",
+              "fileName": "src/search/types.ts"
+            },
+            "declarations": [
+              {
+                "name": "HighlightOptions",
+                "fileName": "src/search/types.ts"
+              }
+            ]
+          },
+          "ignoredTags": {
+            "name": "ignoredTags",
+            "required": false,
+            "type": {
+              "name": "string[]",
+              "element": {
+                "name": "string"
+              }
+            },
+            "description": "Extra tag names merged with IGNORED_TAG_NAMES; descendant text skipped",
+            "defaultValue": null,
+            "parent": {
+              "name": "BaseHighlightOptions",
+              "fileName": "src/shared/types.ts"
+            },
+            "declarations": [
+              {
+                "name": "BaseHighlightOptions",
+                "fileName": "src/shared/types.ts"
+              }
+            ]
+          },
+          "debounce": {
+            "name": "debounce",
+            "required": false,
+            "type": {
+              "name": "number"
+            },
+            "description": "Debounce in ms before running compute/register cycle.\n0 = immediate (after microtask coalescing).",
+            "defaultValue": null,
+            "parent": {
+              "name": "BaseHighlightOptions",
+              "fileName": "src/shared/types.ts"
+            },
+            "declarations": [
+              {
+                "name": "BaseHighlightOptions",
+                "fileName": "src/shared/types.ts"
+              }
+            ]
+          },
+          "onError": {
+            "name": "onError",
+            "required": false,
+            "type": {
+              "name": "HighlightErrorHandler"
+            },
+            "description": "Error callback",
+            "defaultValue": null,
+            "parent": {
+              "name": "BaseHighlightOptions",
+              "fileName": "src/shared/types.ts"
+            },
+            "declarations": [
+              {
+                "name": "BaseHighlightOptions",
+                "fileName": "src/shared/types.ts"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "targetRef": {
+          "name": "targetRef",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "RefObject<HTMLElement | null>"
+          },
+          "table": {
+            "type": {
+              "summary": "RefObject<HTMLElement | null>"
+            }
+          }
+        },
+        "search": {
+          "name": "search",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "string | string[]"
+          },
+          "table": {
+            "type": {
+              "summary": "string | string[]"
+            }
+          }
+        },
+        "highlightName": {
+          "name": "highlightName",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            }
+          }
+        },
+        "caseSensitive": {
+          "name": "caseSensitive",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            }
+          }
+        },
+        "wholeWord": {
+          "name": "wholeWord",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            }
+          }
+        },
+        "maxHighlights": {
+          "name": "maxHighlights",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            }
+          }
+        },
+        "onHighlightChange": {
+          "name": "onHighlightChange",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "other",
+            "value": "HighlightChangeHandler"
+          },
+          "table": {
+            "type": {
+              "summary": "HighlightChangeHandler"
+            }
+          }
+        },
+        "onPaint": {
+          "name": "onPaint",
+          "description": "Fired after idle registration applies ranges to CSS.highlights",
+          "type": {
+            "required": false,
+            "name": "function",
+            "value": "(info: { matchCount: number; }) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(info: { matchCount: number; }) => void"
+            }
+          }
+        },
+        "ignoredTags": {
+          "name": "ignoredTags",
+          "description": "Extra tag names merged with IGNORED_TAG_NAMES; descendant text skipped",
+          "type": {
+            "required": false,
+            "raw": "string[]",
+            "name": "array",
+            "value": {
+              "name": "string"
+            }
+          },
+          "table": {
+            "type": {
+              "summary": "string[]"
+            }
+          }
+        },
+        "debounce": {
+          "name": "debounce",
+          "description": "Debounce in ms before running compute/register cycle.\n0 = immediate (after microtask coalescing).",
+          "type": {
+            "required": false,
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            }
+          }
+        },
+        "onError": {
+          "name": "onError",
+          "description": "Error callback",
+          "type": {
+            "required": false,
+            "name": "other",
+            "value": "HighlightErrorHandler"
+          },
+          "table": {
+            "type": {
+              "summary": "HighlightErrorHandler"
+            }
+          }
+        }
+      }
+    }
+  }
+}

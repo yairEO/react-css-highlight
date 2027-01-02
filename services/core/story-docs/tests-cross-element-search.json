@@ -1,0 +1,54 @@
+{
+  "components": {
+    "tests-cross-element-search": {
+      "id": "tests-cross-element-search",
+      "name": "Cross-elementsearch",
+      "path": "./stories/CrossElementSearch.stories.tsx",
+      "import": "import { Highlight } from 'react-css-highlight';",
+      "stories": {
+        "tests-cross-element-search--paints-across-text-nodes": {
+          "id": "tests-cross-element-search--paints-across-text-nodes",
+          "name": "Paints Across Text Nodes",
+          "snippet": "const PaintsAcrossTextNodes = () => {\n  const targetRef = useRef<HTMLDivElement>(null);\n  const name = \"Bob\";\n\n  return (\n    <div>\n      <Highlight search={[\"Hello Bob\", \"split\"]} targetRef={targetRef} />\n      <div ref={targetRef}>\n        <p>Hello {name}</p>\n        <p>sp<b>l<i>i</i></b>t</p>\n      </div>\n    </div>\n  );\n};",
+          "template": [
+            "const PaintsAcrossTextNodes = () => {\n  const targetRef = useRef<HTMLDivElement>(null);\n  const name = \"Bob\";\n\n  return (\n    <div>\n      <Highlight search={[\"Hello Bob\", \"split\"]} targetRef={targetRef} />\n      <div ref={targetRef}>\n        <p>Hello {name}</p>\n        <p>sp<b>l<i>i</i></b>t</p>\n      </div>\n    </div>\n  );\n};"
+          ],
+          "description": "React renders `Hello {name}` as two text nodes"
+        },
+        "tests-cross-element-search--joins-inline-elements": {
+          "id": "tests-cross-element-search--joins-inline-elements",
+          "name": "Joins Inline Elements",
+          "snippet": "const JoinsInlineElements = () => <div />;",
+          "template": [
+            "const JoinsInlineElements = () => <div />;"
+          ]
+        },
+        "tests-cross-element-search--keeps-blocks-apart": {
+          "id": "tests-cross-element-search--keeps-blocks-apart",
+          "name": "Keeps Blocks Apart",
+          "snippet": "const KeepsBlocksApart = () => <div />;",
+          "template": [
+            "const KeepsBlocksApart = () => <div />;"
+          ]
+        },
+        "tests-cross-element-search--skips-ignored-tags": {
+          "id": "tests-cross-element-search--skips-ignored-tags",
+          "name": "Skips Ignored Tags",
+          "snippet": "const SkipsIgnoredTags = () => <div />;",
+          "template": [
+            "const SkipsIgnoredTags = () => <div />;"
+          ]
+        },
+        "tests-cross-element-search--keeps-options": {
+          "id": "tests-cross-element-search--keeps-options",
+          "name": "Keeps Options",
+          "snippet": "const KeepsOptions = () => <div />;",
+          "template": [
+            "const KeepsOptions = () => <div />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

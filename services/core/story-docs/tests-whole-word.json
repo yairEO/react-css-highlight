@@ -1,0 +1,60 @@
+{
+  "components": {
+    "tests-whole-word": {
+      "id": "tests-whole-word",
+      "name": "WholeWord",
+      "path": "./stories/WholeWord.stories.tsx",
+      "stories": {
+        "tests-whole-word--ascii": {
+          "id": "tests-whole-word--ascii",
+          "name": "Ascii",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/WholeWord.stories.tsx: (39:21)\n> 39 | export const Ascii = testWholeWord([\n     |                      ^"
+          }
+        },
+        "tests-whole-word--non-ascii-letters": {
+          "id": "tests-whole-word--non-ascii-letters",
+          "name": "Non Ascii Letters",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/WholeWord.stories.tsx: (44:31)\n> 44 | export const NonAsciiLetters = testWholeWord([\n     |                                ^"
+          }
+        },
+        "tests-whole-word--combining-marks": {
+          "id": "tests-whole-word--combining-marks",
+          "name": "Combining Marks",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/WholeWord.stories.tsx: (54:30)\n> 54 | export const CombiningMarks = testWholeWord([\n     |                               ^"
+          }
+        },
+        "tests-whole-word--punctuation-and-space-at-the-edges": {
+          "id": "tests-whole-word--punctuation-and-space-at-the-edges",
+          "name": "Punctuation And Space At The Edges",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/WholeWord.stories.tsx: (61:45)\n> 61 | export const PunctuationAndSpaceAtTheEdges = testWholeWord([\n     |                                              ^"
+          }
+        },
+        "tests-whole-word--no-spaces-between-words": {
+          "id": "tests-whole-word--no-spaces-between-words",
+          "name": "No Spaces Between Words",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/WholeWord.stories.tsx: (68:36)\n> 68 | export const NoSpacesBetweenWords = testWholeWord([\n     |                                     ^"
+          }
+        },
+        "tests-whole-word--whole-word-off": {
+          "id": "tests-whole-word--whole-word-off",
+          "name": "Whole Word Off",
+          "snippet": "const WholeWordOff = () => <p />;",
+          "template": [
+            "const WholeWordOff = () => <p />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}
