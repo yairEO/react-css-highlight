@@ -1,9 +1,6 @@
 /** Error codes for programmatic handling */
 export type HighlightErrorCode =
-  | "UNSUPPORTED"
-  | "INVALID_INPUT"
-  | "REGISTER_FAILED"
-  | "DOM_ERROR";
+  "UNSUPPORTED" | "INVALID_INPUT" | "REGISTER_FAILED" | "DOM_ERROR";
 
 export class HighlightError extends Error {
   readonly code: HighlightErrorCode;
