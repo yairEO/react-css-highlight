@@ -1,0 +1,70 @@
+{
+  "components": {
+    "tests-removed-options": {
+      "id": "tests-removed-options",
+      "name": "Removedoptions",
+      "path": "./stories/RemovedOptions.stories.tsx",
+      "import": "import { Highlight } from 'react-css-highlight';",
+      "stories": {
+        "tests-removed-options--ignored-tags-prop": {
+          "id": "tests-removed-options--ignored-tags-prop",
+          "name": "Ignored Tags Prop",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected render to be an arrow function or function expression\nstories/RemovedOptions.stories.tsx: (48:10)\n> 48 |   render: renderProps(\n     |           ^"
+          }
+        },
+        "tests-removed-options--on-paint-prop": {
+          "id": "tests-removed-options--on-paint-prop",
+          "name": "On Paint Prop",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected render to be an arrow function or function expression\nstories/RemovedOptions.stories.tsx: (60:10)\n> 60 |   render: renderProps(\n     |           ^"
+          }
+        },
+        "tests-removed-options--no-extra-searches": {
+          "id": "tests-removed-options--no-extra-searches",
+          "name": "No Extra Searches",
+          "snippet": "const NoExtraSearches = () => {\n  const ref = useRef<HTMLParagraphElement>(null);\n  const [renders, setRenders] = useState(0);\n\n  return (\n    <>\n      <button type=\"button\" onClick={() => setRenders((n) => n + 1)}>Render</button>\n      <p ref={ref}>foo <b>foo</b> bar</p>\n      <Highlight\n        search=\"foo\"\n        highlightName=\"no-extra\"\n        targetRef={ref}\n        debounce={0}\n        onPaint={() => renders}\n        onHighlightChange={(count) => {\n          onSearch(count);\n          setRenders((n) => n + 1);\n        }}\n      />\n    </>\n  );\n};",
+          "template": [
+            "const NoExtraSearches = () => {\n  const ref = useRef<HTMLParagraphElement>(null);\n  const [renders, setRenders] = useState(0);\n\n  return (\n    <>\n      <button type=\"button\" onClick={() => setRenders((n) => n + 1)}>Render</button>\n      <p ref={ref}>foo <b>foo</b> bar</p>\n      <Highlight\n        search=\"foo\"\n        highlightName=\"no-extra\"\n        targetRef={ref}\n        debounce={0}\n        onPaint={() => renders}\n        onHighlightChange={(count) => {\n          onSearch(count);\n          setRenders((n) => n + 1);\n        }}\n      />\n    </>\n  );\n};"
+          ],
+          "description": "A new `onPaint` on each render, and a render on each search: must not search again"
+        },
+        "tests-removed-options--vanilla-ignored-tags": {
+          "id": "tests-removed-options--vanilla-ignored-tags",
+          "name": "Vanilla Ignored Tags",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/RemovedOptions.stories.tsx: (133:34)\n> 133 | export const VanillaIgnoredTags = testVanilla(\n      |                                   ^"
+          }
+        },
+        "tests-removed-options--vanilla-on-paint": {
+          "id": "tests-removed-options--vanilla-on-paint",
+          "name": "Vanilla On Paint",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/RemovedOptions.stories.tsx: (142:30)\n> 142 | export const VanillaOnPaint = testVanilla(\n      |                               ^"
+          }
+        },
+        "tests-removed-options--vanilla-other-options": {
+          "id": "tests-removed-options--vanilla-other-options",
+          "name": "Vanilla Other Options",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/RemovedOptions.stories.tsx: (156:35)\n> 156 | export const VanillaOtherOptions = testVanilla(\n      |                                    ^"
+          }
+        },
+        "tests-removed-options--vanilla-left-out": {
+          "id": "tests-removed-options--vanilla-left-out",
+          "name": "Vanilla Left Out",
+          "error": {
+            "name": "SyntaxError",
+            "message": "Expected story to be csf factory, function or an object expression\nstories/RemovedOptions.stories.tsx: (175:30)\n> 175 | export const VanillaLeftOut = testVanilla(\n      |                               ^"
+          }
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

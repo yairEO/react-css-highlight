@@ -620,7 +620,7 @@
 <header>
   <div class="wrap">
     <h1>Manifest Debugger</h1>
-    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">5/8 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">5/8 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">5/34 story errors</a></div>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">6/9 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">6/9 infos</a><a class="filter-pill err" data-k="story-errors" href="#filter-story-errors">11/41 story errors</a></div>
   </div>
 </header>
 <main>
@@ -2496,6 +2496,390 @@ and is removed. The refs must act as they do without the wrapper</div>
   </div>
 </article>
 <article
+  id="tests-removed-options"
+  class="card 
+  has-error
+  has-info
+  has-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Removedoptions">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Removedoptions</h2>
+      <div class="badges">
+        <label for="c-5-tests-removed-options-err" class="badge err as-toggle">API error</label>
+        <label for="c-5-tests-removed-options-info" class="badge info as-toggle">1 info</label>
+        <label for="c-5-tests-removed-options-stories" class="badge err as-toggle">6/7 story errors</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/RemovedOptions.stories.tsx">tests-removed-options · ./stories/RemovedOptions.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-5-tests-removed-options-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-5-tests-removed-options-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5-tests-removed-options-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/RemovedOptions.stories.tsx: (7:0)
+&gt; 7 | const meta: Meta = {
+    | ^
+
+./stories/RemovedOptions.stories.tsx:
+import { useRef, useState } from &quot;react&quot;;
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+import { expect, fn, waitFor } from &quot;storybook/test&quot;;
+import Highlight from &quot;../src&quot;;
+import { createHighlight, type HighlightOptions } from &quot;../src/vanilla&quot;;
+
+const meta: Meta = {
+  title: &quot;Tests/Removed options&quot;,
+  tags: [&quot;!dev&quot;, &quot;!autodocs&quot;],
+};
+
+export default meta;
+type Story = StoryObj;
+
+const IGNORE_BOLD = [&quot;b&quot;];
+const onPaint = fn();
+const onSearch = fn();
+
+const getPaintedTexts = (name: string) =&gt;
+  [...(CSS.highlights.get(name) ?? [])].map(String);
+
+const expectPainted = (name: string, texts: string[]) =&gt;
+  waitFor(() =&gt; expect(getPaintedTexts(name)).toEqual(texts));
+
+/** Long enough for a queued search and its idle paint (at most 100ms) */
+const settle = () =&gt; new Promise((resolve) =&gt; setTimeout(resolve, 250));
+
+/** Starts with `before`. The button renders again with `after` instead */
+function renderProps(
+  before: Omit&lt;HighlightOptions, &quot;debounce&quot;&gt;,
+  after: Omit&lt;HighlightOptions, &quot;debounce&quot;&gt;
+): Story[&quot;render&quot;] {
+  return () =&gt; {
+    const ref = useRef&lt;HTMLParagraphElement&gt;(null);
+    const [changed, setChanged] = useState(false);
+
+    return (
+      &lt;&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; setChanged(true)}&gt;Change&lt;/button&gt;
+        &lt;p ref={ref}&gt;foo &lt;b&gt;foo&lt;/b&gt; bar&lt;/p&gt;
+        &lt;Highlight {...(changed ? after : before)} targetRef={ref} debounce={0} /&gt;
+      &lt;/&gt;
+    );
+  };
+}
+
+export const IgnoredTagsProp: Story = {
+  render: renderProps(
+    { search: &quot;foo&quot;, highlightName: &quot;tags-prop&quot;, ignoredTags: IGNORE_BOLD },
+    { search: &quot;foo&quot;, highlightName: &quot;tags-prop&quot; }
+  ),
+  play: async ({ canvas, userEvent }) =&gt; {
+    await expectPainted(&quot;tags-prop&quot;, [&quot;foo&quot;]);
+    await userEvent.click(canvas.getByRole(&quot;button&quot;));
+    await expectPainted(&quot;tags-prop&quot;, [&quot;foo&quot;, &quot;foo&quot;]);
+  },
+};
+
+export const OnPaintProp: Story = {
+  render: renderProps(
+    { search: &quot;foo&quot;, highlightName: &quot;paint-prop&quot;, onPaint },
+    { search: &quot;bar&quot;, highlightName: &quot;paint-prop&quot; }
+  ),
+  play: async ({ canvas, userEvent }) =&gt; {
+    onPaint.mockClear();
+    await expectPainted(&quot;paint-prop&quot;, [&quot;foo&quot;, &quot;foo&quot;]);
+    await waitFor(() =&gt; expect(onPaint).toHaveBeenCalled());
+    onPaint.mockClear();
+
+    await userEvent.click(canvas.getByRole(&quot;button&quot;));
+    await expectPainted(&quot;paint-prop&quot;, [&quot;bar&quot;]);
+    await settle();
+    await expect(onPaint).not.toHaveBeenCalled();
+  },
+};
+
+/** A new `onPaint` on each render, and a render on each search: must not search again */
+export const NoExtraSearches: Story = {
+  render: () =&gt; {
+    const ref = useRef&lt;HTMLParagraphElement&gt;(null);
+    const [renders, setRenders] = useState(0);
+
+    return (
+      &lt;&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; setRenders((n) =&gt; n + 1)}&gt;Render&lt;/button&gt;
+        &lt;p ref={ref}&gt;foo &lt;b&gt;foo&lt;/b&gt; bar&lt;/p&gt;
+        &lt;Highlight
+          search=&quot;foo&quot;
+          highlightName=&quot;no-extra&quot;
+          targetRef={ref}
+          debounce={0}
+          onPaint={() =&gt; renders}
+          onHighlightChange={(count) =&gt; {
+            onSearch(count);
+            setRenders((n) =&gt; n + 1);
+          }}
+        /&gt;
+      &lt;/&gt;
+    );
+  },
+  play: async ({ canvas, userEvent }) =&gt; {
+    await expectPainted(&quot;no-extra&quot;, [&quot;foo&quot;, &quot;foo&quot;]);
+    await settle();
+    onSearch.mockClear();
+    await userEvent.click(canvas.getByRole(&quot;button&quot;));
+    await settle();
+    await expect(onSearch).not.toHaveBeenCalled();
+  },
+};
+
+/** Vanilla: creates with `options`, and runs `test` once that is painted */
+function testVanilla(
+  options: Omit&lt;HighlightOptions, &quot;search&quot;&gt;,
+  painted: string[],
+  test: (controller: ReturnType&lt;typeof createHighlight&gt;) =&gt; Promise&lt;void&gt;
+): Story {
+  return {
+    render: () =&gt; &lt;p&gt;foo &lt;b&gt;foo&lt;/b&gt; Foo foobar&lt;/p&gt;,
+    play: async ({ canvasElement }) =&gt; {
+      onPaint.mockClear();
+      const element = canvasElement.querySelector(&quot;p&quot;) as HTMLElement;
+      const controller = createHighlight(element, { search: &quot;foo&quot;, ...options });
+      try {
+        await expectPainted(options.highlightName ?? &quot;highlight&quot;, painted);
+        await test(controller);
+      } finally {
+        controller.destroy();
+      }
+    },
+  };
+}
+
+export const VanillaIgnoredTags = testVanilla(
+  { highlightName: &quot;tags-vanilla&quot;, ignoredTags: IGNORE_BOLD },
+  [&quot;foo&quot;, &quot;Foo&quot;, &quot;foo&quot;],
+  async (controller) =&gt; {
+    controller.update({ ignoredTags: undefined });
+    await expectPainted(&quot;tags-vanilla&quot;, [&quot;foo&quot;, &quot;foo&quot;, &quot;Foo&quot;, &quot;foo&quot;]);
+  }
+);
+
+export const VanillaOnPaint = testVanilla(
+  { highlightName: &quot;paint-vanilla&quot;, onPaint },
+  [&quot;foo&quot;, &quot;foo&quot;, &quot;Foo&quot;, &quot;foo&quot;],
+  async (controller) =&gt; {
+    await waitFor(() =&gt; expect(onPaint).toHaveBeenCalled());
+    onPaint.mockClear();
+    controller.update({ onPaint: undefined });
+    controller.update({ search: &quot;foobar&quot; });
+    await expectPainted(&quot;paint-vanilla&quot;, [&quot;foobar&quot;]);
+    await settle();
+    await expect(onPaint).not.toHaveBeenCalled();
+  }
+);
+
+export const VanillaOtherOptions = testVanilla(
+  { highlightName: &quot;other-vanilla&quot;, caseSensitive: true, wholeWord: true, maxHighlights: 1 },
+  [&quot;foo&quot;],
+  async (controller) =&gt; {
+    controller.update({ maxHighlights: undefined });
+    await expectPainted(&quot;other-vanilla&quot;, [&quot;foo&quot;, &quot;foo&quot;]);
+    controller.update({ caseSensitive: undefined });
+    await expectPainted(&quot;other-vanilla&quot;, [&quot;foo&quot;, &quot;foo&quot;, &quot;Foo&quot;]);
+    controller.update({ wholeWord: undefined });
+    await expectPainted(&quot;other-vanilla&quot;, [&quot;foo&quot;, &quot;foo&quot;, &quot;Foo&quot;, &quot;foo&quot;]);
+    controller.update({ highlightName: undefined });
+    await expectPainted(&quot;highlight&quot;, [&quot;foo&quot;, &quot;foo&quot;, &quot;Foo&quot;, &quot;foo&quot;]);
+    await expect(getPaintedTexts(&quot;other-vanilla&quot;)).toEqual([]);
+    controller.update({ search: undefined });
+    await expectPainted(&quot;highlight&quot;, []);
+  }
+);
+
+/** An option that the patch leaves out keeps its value */
+export const VanillaLeftOut = testVanilla(
+  { highlightName: &quot;left-out&quot;, ignoredTags: IGNORE_BOLD, caseSensitive: true, onPaint },
+  [&quot;foo&quot;, &quot;foo&quot;],
+  async (controller) =&gt; {
+    await waitFor(() =&gt; expect(onPaint).toHaveBeenCalled());
+    onPaint.mockClear();
+    controller.update({ wholeWord: true });
+    await expectPainted(&quot;left-out&quot;, [&quot;foo&quot;]);
+    await waitFor(() =&gt; expect(onPaint).toHaveBeenCalledWith({ matchCount: 1 }));
+  }
+);
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Ignored Tags Prop</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected render to be an arrow function or function expression
+stories/RemovedOptions.stories.tsx: (48:10)
+&gt; 48 |   render: renderProps(
+     |           ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">On Paint Prop</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected render to be an arrow function or function expression
+stories/RemovedOptions.stories.tsx: (60:10)
+&gt; 60 |   render: renderProps(
+     |           ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Vanilla Ignored Tags</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/RemovedOptions.stories.tsx: (133:34)
+&gt; 133 | export const VanillaIgnoredTags = testVanilla(
+      |                                   ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Vanilla On Paint</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/RemovedOptions.stories.tsx: (142:30)
+&gt; 142 | export const VanillaOnPaint = testVanilla(
+      |                               ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Vanilla Other Options</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/RemovedOptions.stories.tsx: (156:35)
+&gt; 156 | export const VanillaOtherOptions = testVanilla(
+      |                                    ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Vanilla Left Out</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/RemovedOptions.stories.tsx: (175:30)
+&gt; 175 | export const VanillaLeftOut = testVanilla(
+      |                               ^</code></pre>
+            </div>
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Highlight } from 'react-css-highlight';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">No Extra Searches</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A new `onPaint` on each render, and a render on each search: must not search again</div>
+              <pre><code>const NoExtraSearches = () =&gt; {
+  const ref = useRef&lt;HTMLParagraphElement&gt;(null);
+  const [renders, setRenders] = useState(0);
+
+  return (
+    &lt;&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; setRenders((n) =&gt; n + 1)}&gt;Render&lt;/button&gt;
+      &lt;p ref={ref}&gt;foo &lt;b&gt;foo&lt;/b&gt; bar&lt;/p&gt;
+      &lt;Highlight
+        search=&quot;foo&quot;
+        highlightName=&quot;no-extra&quot;
+        targetRef={ref}
+        debounce={0}
+        onPaint={() =&gt; renders}
+        onHighlightChange={(count) =&gt; {
+          onSearch(count);
+          setRenders((n) =&gt; n + 1);
+        }}
+      /&gt;
+    &lt;/&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
   id="tests-server-rendering"
   class="card 
   has-error
@@ -2510,9 +2894,9 @@ and is removed. The refs must act as they do without the wrapper</div>
     <div class="title">
       <h2><span class="status-dot dot-err"></span> ServerRendering</h2>
       <div class="badges">
-        <label for="c-5-tests-server-rendering-err" class="badge err as-toggle">API error</label>
-        <label for="c-5-tests-server-rendering-info" class="badge info as-toggle">2 infos</label>
-        <label for="c-5-tests-server-rendering-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-6-tests-server-rendering-err" class="badge err as-toggle">API error</label>
+        <label for="c-6-tests-server-rendering-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-6-tests-server-rendering-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -2524,9 +2908,9 @@ and is removed. The refs must act as they do without the wrapper</div>
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-5-tests-server-rendering-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-5-tests-server-rendering-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-5-tests-server-rendering-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-6-tests-server-rendering-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-6-tests-server-rendering-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-tests-server-rendering-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -2680,9 +3064,9 @@ export const UnsupportedBrowser: StoryObj = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> UseHighlightDemo as any</h2>
       <div class="badges">
-        <label for="c-6-usehighlight-hook-err" class="badge err as-toggle">API error</label>
-        <label for="c-6-usehighlight-hook-info" class="badge info as-toggle">1 info</label>
-        <label for="c-6-usehighlight-hook-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-7-usehighlight-hook-err" class="badge err as-toggle">API error</label>
+        <label for="c-7-usehighlight-hook-info" class="badge info as-toggle">1 info</label>
+        <label for="c-7-usehighlight-hook-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -2694,9 +3078,9 @@ export const UnsupportedBrowser: StoryObj = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-6-usehighlight-hook-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-6-usehighlight-hook-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-6-usehighlight-hook-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-7-usehighlight-hook-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-7-usehighlight-hook-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-7-usehighlight-hook-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3223,9 +3607,9 @@ export const MultiTermHighlight: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> WholeWord</h2>
       <div class="badges">
-        <label for="c-7-tests-whole-word-err" class="badge err as-toggle">API error</label>
-        <label for="c-7-tests-whole-word-info" class="badge info as-toggle">2 infos</label>
-        <label for="c-7-tests-whole-word-stories" class="badge err as-toggle">5/6 story errors</label>
+        <label for="c-8-tests-whole-word-err" class="badge err as-toggle">API error</label>
+        <label for="c-8-tests-whole-word-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-8-tests-whole-word-stories" class="badge err as-toggle">5/6 story errors</label>
         
         
       </div>
@@ -3237,9 +3621,9 @@ export const MultiTermHighlight: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-7-tests-whole-word-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-7-tests-whole-word-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-7-tests-whole-word-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-8-tests-whole-word-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-8-tests-whole-word-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-8-tests-whole-word-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -3457,7 +3841,7 @@ stories/WholeWord.stories.tsx: (68:36)
           <label for="no-component-found-toggle" class="group-header">
             <span class="caret">▸</span>
             <span class="group-title">No component found</span>
-            <span class="group-count">4</span>
+            <span class="group-count">5</span>
           </label>
           <div class="group-cards">
 <article
@@ -4287,6 +4671,390 @@ export const KeepsOptions: Story = {
   class="card 
   has-error
   has-info
+  has-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Removedoptions">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Removedoptions</h2>
+      <div class="badges">
+        <label for="c-error-2-tests-removed-options-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-2-tests-removed-options-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-2-tests-removed-options-stories" class="badge err as-toggle">6/7 story errors</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/RemovedOptions.stories.tsx">tests-removed-options · ./stories/RemovedOptions.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-2-tests-removed-options-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-2-tests-removed-options-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-2-tests-removed-options-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/RemovedOptions.stories.tsx: (7:0)
+&gt; 7 | const meta: Meta = {
+    | ^
+
+./stories/RemovedOptions.stories.tsx:
+import { useRef, useState } from &quot;react&quot;;
+import type { Meta, StoryObj } from &quot;@storybook/react-vite&quot;;
+import { expect, fn, waitFor } from &quot;storybook/test&quot;;
+import Highlight from &quot;../src&quot;;
+import { createHighlight, type HighlightOptions } from &quot;../src/vanilla&quot;;
+
+const meta: Meta = {
+  title: &quot;Tests/Removed options&quot;,
+  tags: [&quot;!dev&quot;, &quot;!autodocs&quot;],
+};
+
+export default meta;
+type Story = StoryObj;
+
+const IGNORE_BOLD = [&quot;b&quot;];
+const onPaint = fn();
+const onSearch = fn();
+
+const getPaintedTexts = (name: string) =&gt;
+  [...(CSS.highlights.get(name) ?? [])].map(String);
+
+const expectPainted = (name: string, texts: string[]) =&gt;
+  waitFor(() =&gt; expect(getPaintedTexts(name)).toEqual(texts));
+
+/** Long enough for a queued search and its idle paint (at most 100ms) */
+const settle = () =&gt; new Promise((resolve) =&gt; setTimeout(resolve, 250));
+
+/** Starts with `before`. The button renders again with `after` instead */
+function renderProps(
+  before: Omit&lt;HighlightOptions, &quot;debounce&quot;&gt;,
+  after: Omit&lt;HighlightOptions, &quot;debounce&quot;&gt;
+): Story[&quot;render&quot;] {
+  return () =&gt; {
+    const ref = useRef&lt;HTMLParagraphElement&gt;(null);
+    const [changed, setChanged] = useState(false);
+
+    return (
+      &lt;&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; setChanged(true)}&gt;Change&lt;/button&gt;
+        &lt;p ref={ref}&gt;foo &lt;b&gt;foo&lt;/b&gt; bar&lt;/p&gt;
+        &lt;Highlight {...(changed ? after : before)} targetRef={ref} debounce={0} /&gt;
+      &lt;/&gt;
+    );
+  };
+}
+
+export const IgnoredTagsProp: Story = {
+  render: renderProps(
+    { search: &quot;foo&quot;, highlightName: &quot;tags-prop&quot;, ignoredTags: IGNORE_BOLD },
+    { search: &quot;foo&quot;, highlightName: &quot;tags-prop&quot; }
+  ),
+  play: async ({ canvas, userEvent }) =&gt; {
+    await expectPainted(&quot;tags-prop&quot;, [&quot;foo&quot;]);
+    await userEvent.click(canvas.getByRole(&quot;button&quot;));
+    await expectPainted(&quot;tags-prop&quot;, [&quot;foo&quot;, &quot;foo&quot;]);
+  },
+};
+
+export const OnPaintProp: Story = {
+  render: renderProps(
+    { search: &quot;foo&quot;, highlightName: &quot;paint-prop&quot;, onPaint },
+    { search: &quot;bar&quot;, highlightName: &quot;paint-prop&quot; }
+  ),
+  play: async ({ canvas, userEvent }) =&gt; {
+    onPaint.mockClear();
+    await expectPainted(&quot;paint-prop&quot;, [&quot;foo&quot;, &quot;foo&quot;]);
+    await waitFor(() =&gt; expect(onPaint).toHaveBeenCalled());
+    onPaint.mockClear();
+
+    await userEvent.click(canvas.getByRole(&quot;button&quot;));
+    await expectPainted(&quot;paint-prop&quot;, [&quot;bar&quot;]);
+    await settle();
+    await expect(onPaint).not.toHaveBeenCalled();
+  },
+};
+
+/** A new `onPaint` on each render, and a render on each search: must not search again */
+export const NoExtraSearches: Story = {
+  render: () =&gt; {
+    const ref = useRef&lt;HTMLParagraphElement&gt;(null);
+    const [renders, setRenders] = useState(0);
+
+    return (
+      &lt;&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; setRenders((n) =&gt; n + 1)}&gt;Render&lt;/button&gt;
+        &lt;p ref={ref}&gt;foo &lt;b&gt;foo&lt;/b&gt; bar&lt;/p&gt;
+        &lt;Highlight
+          search=&quot;foo&quot;
+          highlightName=&quot;no-extra&quot;
+          targetRef={ref}
+          debounce={0}
+          onPaint={() =&gt; renders}
+          onHighlightChange={(count) =&gt; {
+            onSearch(count);
+            setRenders((n) =&gt; n + 1);
+          }}
+        /&gt;
+      &lt;/&gt;
+    );
+  },
+  play: async ({ canvas, userEvent }) =&gt; {
+    await expectPainted(&quot;no-extra&quot;, [&quot;foo&quot;, &quot;foo&quot;]);
+    await settle();
+    onSearch.mockClear();
+    await userEvent.click(canvas.getByRole(&quot;button&quot;));
+    await settle();
+    await expect(onSearch).not.toHaveBeenCalled();
+  },
+};
+
+/** Vanilla: creates with `options`, and runs `test` once that is painted */
+function testVanilla(
+  options: Omit&lt;HighlightOptions, &quot;search&quot;&gt;,
+  painted: string[],
+  test: (controller: ReturnType&lt;typeof createHighlight&gt;) =&gt; Promise&lt;void&gt;
+): Story {
+  return {
+    render: () =&gt; &lt;p&gt;foo &lt;b&gt;foo&lt;/b&gt; Foo foobar&lt;/p&gt;,
+    play: async ({ canvasElement }) =&gt; {
+      onPaint.mockClear();
+      const element = canvasElement.querySelector(&quot;p&quot;) as HTMLElement;
+      const controller = createHighlight(element, { search: &quot;foo&quot;, ...options });
+      try {
+        await expectPainted(options.highlightName ?? &quot;highlight&quot;, painted);
+        await test(controller);
+      } finally {
+        controller.destroy();
+      }
+    },
+  };
+}
+
+export const VanillaIgnoredTags = testVanilla(
+  { highlightName: &quot;tags-vanilla&quot;, ignoredTags: IGNORE_BOLD },
+  [&quot;foo&quot;, &quot;Foo&quot;, &quot;foo&quot;],
+  async (controller) =&gt; {
+    controller.update({ ignoredTags: undefined });
+    await expectPainted(&quot;tags-vanilla&quot;, [&quot;foo&quot;, &quot;foo&quot;, &quot;Foo&quot;, &quot;foo&quot;]);
+  }
+);
+
+export const VanillaOnPaint = testVanilla(
+  { highlightName: &quot;paint-vanilla&quot;, onPaint },
+  [&quot;foo&quot;, &quot;foo&quot;, &quot;Foo&quot;, &quot;foo&quot;],
+  async (controller) =&gt; {
+    await waitFor(() =&gt; expect(onPaint).toHaveBeenCalled());
+    onPaint.mockClear();
+    controller.update({ onPaint: undefined });
+    controller.update({ search: &quot;foobar&quot; });
+    await expectPainted(&quot;paint-vanilla&quot;, [&quot;foobar&quot;]);
+    await settle();
+    await expect(onPaint).not.toHaveBeenCalled();
+  }
+);
+
+export const VanillaOtherOptions = testVanilla(
+  { highlightName: &quot;other-vanilla&quot;, caseSensitive: true, wholeWord: true, maxHighlights: 1 },
+  [&quot;foo&quot;],
+  async (controller) =&gt; {
+    controller.update({ maxHighlights: undefined });
+    await expectPainted(&quot;other-vanilla&quot;, [&quot;foo&quot;, &quot;foo&quot;]);
+    controller.update({ caseSensitive: undefined });
+    await expectPainted(&quot;other-vanilla&quot;, [&quot;foo&quot;, &quot;foo&quot;, &quot;Foo&quot;]);
+    controller.update({ wholeWord: undefined });
+    await expectPainted(&quot;other-vanilla&quot;, [&quot;foo&quot;, &quot;foo&quot;, &quot;Foo&quot;, &quot;foo&quot;]);
+    controller.update({ highlightName: undefined });
+    await expectPainted(&quot;highlight&quot;, [&quot;foo&quot;, &quot;foo&quot;, &quot;Foo&quot;, &quot;foo&quot;]);
+    await expect(getPaintedTexts(&quot;other-vanilla&quot;)).toEqual([]);
+    controller.update({ search: undefined });
+    await expectPainted(&quot;highlight&quot;, []);
+  }
+);
+
+/** An option that the patch leaves out keeps its value */
+export const VanillaLeftOut = testVanilla(
+  { highlightName: &quot;left-out&quot;, ignoredTags: IGNORE_BOLD, caseSensitive: true, onPaint },
+  [&quot;foo&quot;, &quot;foo&quot;],
+  async (controller) =&gt; {
+    await waitFor(() =&gt; expect(onPaint).toHaveBeenCalled());
+    onPaint.mockClear();
+    controller.update({ wholeWord: true });
+    await expectPainted(&quot;left-out&quot;, [&quot;foo&quot;]);
+    await waitFor(() =&gt; expect(onPaint).toHaveBeenCalledWith({ matchCount: 1 }));
+  }
+);
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Ignored Tags Prop</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected render to be an arrow function or function expression
+stories/RemovedOptions.stories.tsx: (48:10)
+&gt; 48 |   render: renderProps(
+     |           ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">On Paint Prop</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected render to be an arrow function or function expression
+stories/RemovedOptions.stories.tsx: (60:10)
+&gt; 60 |   render: renderProps(
+     |           ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Vanilla Ignored Tags</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/RemovedOptions.stories.tsx: (133:34)
+&gt; 133 | export const VanillaIgnoredTags = testVanilla(
+      |                                   ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Vanilla On Paint</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/RemovedOptions.stories.tsx: (142:30)
+&gt; 142 | export const VanillaOnPaint = testVanilla(
+      |                               ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Vanilla Other Options</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/RemovedOptions.stories.tsx: (156:35)
+&gt; 156 | export const VanillaOtherOptions = testVanilla(
+      |                                    ^</code></pre>
+            </div>
+            <div class="note err">
+              <div class="row">
+                <span class="ex-name">Vanilla Left Out</span>
+                <span class="badge err">story error</span>
+                
+              </div>
+              
+              
+              
+              
+              <pre><code>Expected story to be csf factory, function or an object expression
+stories/RemovedOptions.stories.tsx: (175:30)
+&gt; 175 | export const VanillaLeftOut = testVanilla(
+      |                               ^</code></pre>
+            </div>
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Highlight } from 'react-css-highlight';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">No Extra Searches</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              <div class="hint">A new `onPaint` on each render, and a render on each search: must not search again</div>
+              <pre><code>const NoExtraSearches = () =&gt; {
+  const ref = useRef&lt;HTMLParagraphElement&gt;(null);
+  const [renders, setRenders] = useState(0);
+
+  return (
+    &lt;&gt;
+      &lt;button type=&quot;button&quot; onClick={() =&gt; setRenders((n) =&gt; n + 1)}&gt;Render&lt;/button&gt;
+      &lt;p ref={ref}&gt;foo &lt;b&gt;foo&lt;/b&gt; bar&lt;/p&gt;
+      &lt;Highlight
+        search=&quot;foo&quot;
+        highlightName=&quot;no-extra&quot;
+        targetRef={ref}
+        debounce={0}
+        onPaint={() =&gt; renders}
+        onHighlightChange={(count) =&gt; {
+          onSearch(count);
+          setRenders((n) =&gt; n + 1);
+        }}
+      /&gt;
+    &lt;/&gt;
+  );
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
   no-story-error
   no-story-warning
   
@@ -4297,9 +5065,9 @@ export const KeepsOptions: Story = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> ServerRendering</h2>
       <div class="badges">
-        <label for="c-error-2-tests-server-rendering-err" class="badge err as-toggle">API error</label>
-        <label for="c-error-2-tests-server-rendering-info" class="badge info as-toggle">2 infos</label>
-        <label for="c-error-2-tests-server-rendering-stories" class="badge ok as-toggle">2 stories</label>
+        <label for="c-error-3-tests-server-rendering-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-3-tests-server-rendering-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-3-tests-server-rendering-stories" class="badge ok as-toggle">2 stories</label>
         
         
       </div>
@@ -4311,9 +5079,9 @@ export const KeepsOptions: Story = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-2-tests-server-rendering-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-2-tests-server-rendering-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-2-tests-server-rendering-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-3-tests-server-rendering-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-3-tests-server-rendering-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-3-tests-server-rendering-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
@@ -4467,9 +5235,9 @@ export const UnsupportedBrowser: StoryObj = {
     <div class="title">
       <h2><span class="status-dot dot-err"></span> WholeWord</h2>
       <div class="badges">
-        <label for="c-error-3-tests-whole-word-err" class="badge err as-toggle">API error</label>
-        <label for="c-error-3-tests-whole-word-info" class="badge info as-toggle">2 infos</label>
-        <label for="c-error-3-tests-whole-word-stories" class="badge err as-toggle">5/6 story errors</label>
+        <label for="c-error-4-tests-whole-word-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-4-tests-whole-word-info" class="badge info as-toggle">2 infos</label>
+        <label for="c-error-4-tests-whole-word-stories" class="badge err as-toggle">5/6 story errors</label>
         
         
       </div>
@@ -4481,9 +5249,9 @@ export const UnsupportedBrowser: StoryObj = {
   </div>
 
   <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
-  <input id="c-error-3-tests-whole-word-err" class="tg tg-err" type="checkbox" hidden />
-  <input id="c-error-3-tests-whole-word-info" class="tg tg-info" type="checkbox" hidden />
-  <input id="c-error-3-tests-whole-word-stories" class="tg tg-stories" type="checkbox" hidden />
+  <input id="c-error-4-tests-whole-word-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-4-tests-whole-word-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-4-tests-whole-word-stories" class="tg tg-stories" type="checkbox" hidden />
   
   
   
