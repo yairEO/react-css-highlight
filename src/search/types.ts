@@ -32,6 +32,7 @@ export interface HighlightController extends BaseController {
    * Painting may follow on the next idle slice.
    */
   readonly matchCount: number;
+  /** A left-out option keeps its value. `undefined` resets an option to its default (`search: undefined` clears the highlights) */
   update(options: Partial<HighlightOptions>): void;
   refresh(search?: string | string[]): void;
   destroy(): void;
