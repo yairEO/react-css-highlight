@@ -1605,7 +1605,8 @@ import { StrictMode } from 'react';</code></pre>
   const [searchTerm, setSearchTerm] = useState(&quot;data&quot;);
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [matchCount, setMatchCount] = useState(0);
-  const [debounceMs, setDebounceMs] = useState(100);
+  const [debounceText, setDebounceText] = useState(&quot;100&quot;);
+  const debounceMs = Number(debounceText || 100); // empty field: the default
 
   return (
     &lt;div style={{ maxWidth: 600 }}&gt;
@@ -1647,8 +1648,8 @@ import { StrictMode } from 'react';</code></pre>
             Debounce (ms):
             &lt;input
               type=&quot;number&quot;
-              value={debounceMs}
-              onChange={(e) =&gt; setDebounceMs(Number(e.target.value))}
+              value={debounceText}
+              onChange={(e) =&gt; setDebounceText(e.target.value)}
               min=&quot;0&quot;
               max=&quot;1000&quot;
               step=&quot;50&quot;
