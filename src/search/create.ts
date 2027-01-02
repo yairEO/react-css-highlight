@@ -8,11 +8,7 @@ import { isHighlightAPISupported } from "../shared/cssHighlights";
 import { isBrowser } from "../shared/dom";
 import { HighlightError, normalizeError } from "../shared/errors";
 import { createNoopController } from "../shared/noop";
-import {
-  fieldsChanged,
-  HIGHLIGHT_RECOMPUTE_KEYS,
-  mergeOptions,
-} from "../shared/options";
+import { fieldsChanged, HIGHLIGHT_RECOMPUTE_KEYS } from "../shared/options";
 import { createHighlightTarget } from "../shared/target";
 import type { WithDefaults } from "../shared/types";
 import { findTextMatches, normalizeSearchTerms } from "./findMatches";
@@ -27,7 +23,7 @@ function toResolvedHighlightOptions(
     caseSensitive: options.caseSensitive ?? false,
     wholeWord: options.wholeWord ?? false,
     maxHighlights: options.maxHighlights ?? DEFAULT_MAX_HIGHLIGHTS,
-    ignoredTags: options.ignoredTags ?? [],
+    ignoredTags: options.ignoredTags,
     debounce: options.debounce ?? 0,
     onHighlightChange: options.onHighlightChange ?? (() => {}),
     onError: options.onError ?? (() => {}),
@@ -177,15 +173,9 @@ export function createHighlight(
     update(newOptions: Partial<HighlightOptions>): void {
       if (core.destroyed) return;
       const prev = current;
-
-      const highlightRenamed =
-        typeof newOptions.highlightName === "string" &&
-        newOptions.highlightName !== prev.highlightName;
-      current = mergeOptions(current, newOptions);
-
-      if (highlightRenamed) {
-        target.rename(current.highlightName);
-      }
+      // An option that is `undefined` in the patch goes back to its default.
+      current = toResolvedHighlightOptions({ ...current, ...newOptions });
+      target.rename(current.highlightName);
 
       if (fieldsChanged(prev, current, HIGHLIGHT_RECOMPUTE_KEYS)) {
         enqueueCompute(UNSET);

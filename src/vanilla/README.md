@@ -54,6 +54,8 @@ interface HighlightOptions {
 
 All terms share `maxHighlights`, in the order of the `search` array, so later terms can get no highlight. When the count passed to `onHighlightChange` equals `maxHighlights`, the result may be cut off. See [main README — The `maxHighlights` Limit](../../README.md#the-maxhighlights-limit) for what to do and how to show "1000+".
 
+In `update()`, an option that you leave out keeps its value, and an option that is `undefined` goes back to its default (`search: undefined` clears the highlights). The `update()` of `createCompareHighlight` is different: it ignores `undefined`.
+
 ## Examples
 
 ### Vue 3
