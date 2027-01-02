@@ -52,6 +52,8 @@ interface HighlightOptions {
 }
 ```
 
+All terms share `maxHighlights`, in the order of the `search` array, so later terms can get no highlight. When `controller.matchCount` equals `maxHighlights`, the result may be cut off. See [main README — The `maxHighlights` Limit](../../README.md#the-maxhighlights-limit) for what to do and how to show "1000+".
+
 ## Examples
 
 ### Vue 3
