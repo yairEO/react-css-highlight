@@ -205,7 +205,7 @@ The `useHighlight` hook provides the same functionality as the `Highlight` compo
 
 > **⚠️ Important:** When using the hook directly, you must import the CSS file somewhere in your project (typically in your main entry file or root component):
 > ```tsx
-> import "react-css-highlight/dist/Highlight.css";
+> import "react-css-highlight/styles";
 > ```
 > This only needs to be imported **once** per project, not in every file that uses the hook.
 
@@ -292,7 +292,7 @@ Compare two sides’ **flattened text** character-by-character at each index (UT
 
 **Why CSS highlights fit compare mode:** Decoration is **orthogonal to your component markup**. Whether the live content is one text node or split across many spans, links, or design-system wrappers, the walk still yields one logical string and the same positional diff; the engine then clips highlights to the underlying `#text` ranges. You avoid wrapping every differing character in new elements (and the reflow/reconciliation issues that brings in React), and you never need to “normalize” both trees to identical tag structure just to show a diff visual.
 
-**Import once:** include styles so `::highlight(highlight-diff-base)` / `::highlight(highlight-diff-compare)` apply (for example `import "react-css-highlight/dist/Highlight.css"` or `import "react-css-highlight/styles"`).
+**Import once:** include styles so `::highlight(highlight-diff-base)` / `::highlight(highlight-diff-compare)` apply (for example `import "react-css-highlight/styles"`).
 
 ```js
 import { createCompareHighlight } from "react-css-highlight/vanilla";
@@ -353,7 +353,7 @@ The `useHighlight` hook accepts the same options as the `Highlight` component an
 > **Note:** When using the hook directly, you must import the CSS file once in your project:
 > ```tsx
 > // In your main.tsx, App.tsx, or _app.tsx
-> import "react-css-highlight/dist/Highlight.css";
+> import "react-css-highlight/styles";
 > ```
 > This is not needed when using the `Highlight` or `HighlightWrapper` components, as they import it automatically.
 
@@ -925,7 +925,7 @@ When testing your implementation:
 
 ```tsx
 // Note: Import CSS once in your app entry point (main.tsx, App.tsx, or _app.tsx):
-// import "react-css-highlight/dist/Highlight.css";
+// import "react-css-highlight/styles";
 
 import { useState, useRef } from "react";
 import { useHighlight } from "react-css-highlight";
