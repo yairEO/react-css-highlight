@@ -396,7 +396,7 @@ const { matchCount, isSupported, error } = useHighlight({
 | `highlightName` | `string` | `"highlight"` | CSS highlight name (use predefined styles from `Highlight.css`) |
 | `caseSensitive` | `boolean` | `false` | Case-sensitive search |
 | `wholeWord` | `boolean` | `false` | Match whole words only. In text without spaces between words (Chinese, Japanese), a term matches only next to punctuation, a space or the edge of the text |
-| `maxHighlights` | `number` | `1000` | Maximum highlights (performance limit) |
+| `maxHighlights` | `number` | `1000` | Maximum highlights, for all terms together (performance limit). See [which matches it keeps](#the-maxhighlights-limit) |
 | `debounce` | `number` | `100` | Debounce delay in ms before updating highlights |
 | `ignoredTags` | `string[]` | `undefeind` | HTML tags names whose text content should not be highlighted. These are merged with the default list of contentless ignored tags which is defined within the `constants` file
 | `onHighlightChange` | `(count: number) => void` | `undefined` | Callback when highlights update |
@@ -769,6 +769,21 @@ The highlighting system uses a two-phase approach for optimal performance:
    - Prevents blocking user interactions
 
 This means `matchCount` is always up-to-date immediately, while visual highlights appear shortly after without blocking the main thread.
+
+### The `maxHighlights` Limit
+
+All terms share one limit. They fill it in the order of the `search` array, and each term goes from the start of the text to its end. So the first terms can use the whole limit, and later terms then get no highlight. Put the most important term first, or raise `maxHighlights`.
+
+`matchCount` never goes above `maxHighlights`. Use that to show "1000+":
+
+```tsx
+const maxHighlights = 1000;
+const { matchCount } = useHighlight({ search, targetRef, maxHighlights });
+
+return <p>{matchCount}{matchCount >= maxHighlights && "+"} matches</p>;
+```
+
+A text with exactly `maxHighlights` matches also shows the "+": it looks the same as a cut-off result.
 
 ### Performance Tips
 
